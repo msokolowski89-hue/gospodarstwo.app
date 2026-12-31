@@ -71,6 +71,7 @@ To jest **główna baza krów** (decyzja użytkownika z 31.12.2026). Nie korzyst
 - `obora_dziennik/{id}`: `data, kolczyk, zwierze, zd, opis, zr, created`.
 - Terminy: USG 30 dni po kryciu, wycielenie +280, zasuszenie 42 dni przed wycieleniem (inne niż w aplikacji polowej).
 - Schemat hormonu (użytkownik, 31.12.2026): krowa 72 godziny po podaniu (ta sama pora), jałówka 60 godzin (rano → wieczór za 2 dni, wieczór → rano za 3 dni) ma USG u weterynarza, który decyduje: ponowny hormon albo inseminacja. Odhaczenie hormonu samo zapisuje wizytę (funkcja `po`), okno `pohorm` zapisuje decyzję, a decyzja „inseminować” tworzy zadanie `typ: insem`, które zamyka wpis krycia.
+- Leczenie = wpis `obora_dziennik` z `zd: Leczenie` i polami `choroba, lek, koniec (ostatnie podanie), karMleko, karMieso (dni, 0 = brak), uwL`. Karencja trwa do `koniec` + dni włącznie i liczy ją `zloz()` (`karM`, `karS`).
 - Badania po wycieleniu nie robimy (użytkownik, 31.12.2026): aplikacja go nie planuje, a status `Do badania` nie tworzy zadania.
 - Wizyta weterynarza = otwarte zadania `kal: wet` z tym samym dniem i porą. `typ: wizyta` to sam umówiony termin bez sztuk; nie liczy się jako zadanie i nie bywa zaległy.
 - Tryb próbny (Menu): `db` zastępuje atrapa `probaDb` z kopią danych w pamięci i `localStorage` (`mo-proba`), działa też po ponownym otwarciu aplikacji, aż do „Zakończ próbę”. Każdy nowy zapis musi iść przez `db`, nigdy bezpośrednio przez `fdb`.
