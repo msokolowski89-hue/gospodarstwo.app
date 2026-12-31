@@ -67,9 +67,10 @@ Osobna aplikacja (PWA) pod adresem https://msokolowski89-hue.github.io/gospodars
 To jest **główna baza krów** (decyzja użytkownika z 31.12.2026). Nie korzysta z kolekcji `krowy` i `rozrod` aplikacji polowej.
 
 - `obora_sztuki/{pełny numer kolczyka}`: `g (krowa | jalowka), n (nazwa), stan (rozród), krycie, buhaj, wyc, zas, ur, lak, mleko, lks, uw, ubyla (true = nie pokazuj)`. Daty RRRR-MM-DD, brak = "".
-- `obora_zadania/{id}`: `kal (wet | zab), typ (usg | bad | kontrola | hormon | inne), data, pora (rano | wieczor | ""), kolczyk, zwierze, co, uwagi, done, doneData, created`.
+- `obora_zadania/{id}`: `kal (wet | zab), typ (usg | bad | kontrola | hormon | insem | inne), data, pora (rano | wieczor | ""), kolczyk, zwierze, co, uwagi, done, doneData, created`.
 - `obora_dziennik/{id}`: `data, kolczyk, zwierze, zd, opis, zr, created`.
 - Terminy: USG 30 dni po kryciu, wycielenie +280, zasuszenie 42 dni przed wycieleniem (inne niż w aplikacji polowej).
+- Schemat hormonu (użytkownik, 31.12.2026): 72 godziny po podaniu, o tej samej porze (rano albo wieczorem), weterynarz robi USG i decyduje: ponowny hormon albo inseminacja. Odhaczenie hormonu samo zapisuje wizytę (`HUSG`), okno `pohorm` zapisuje decyzję, a decyzja „inseminować” tworzy zadanie `typ: insem`, które zamyka wpis krycia.
 - `obora/index.html` edytuje się bezpośrednio. Po każdej zmianie plików podnieś `WERSJA` w `obora/sw.js`, inaczej telefon zostanie na starej wersji.
 - Na `localhost` aplikacja łączy się z emulatorami Firebase (auth 9099, firestore 8080), nie z prawdziwą bazą.
 
