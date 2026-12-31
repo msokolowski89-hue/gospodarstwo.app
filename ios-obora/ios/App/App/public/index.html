@@ -47,6 +47,10 @@ nav button[aria-selected=true]{background:var(--tag);color:#17170f}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>h2{flex:1}
 .tag{display:inline-block;background:var(--tag);color:#17170f;border-radius:5px;padding:1px 7px;font:800 17px/1.3 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.3px}
+.rz{display:inline-block;border:2px solid var(--ink);border-radius:5px;padding:0 7px;font-size:14px;line-height:20px;font-weight:700}
+.rz.j{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.dh .rz{border-color:#17170f}.dh .rz.j{background:#17170f;color:#ffd21f;border-color:#17170f}
+.cow>.tg{display:flex;gap:6px;align-items:center}
 .cal{margin:12px 0 18px}
 .cal .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .cal .hd h2{flex:1;font-size:26px;text-align:center}
@@ -189,7 +193,7 @@ function auto(kal){const o=[],T=today(),open=(k,t)=>zadania.some(z=>!z.done&&z.k
    for(const z of zadania)if(z.typ==='hormon'&&!z.done&&z.kolczyk===a.k&&isD(z.data)){const h=z.data<T?T:z.data;const[wd,wp]=po(a,h,z.pora);o.push({a,typ:'poh',data:wd,pora:wp,co:'USG po hormonie',op:`${GODZ(a)} godz. po hormonie, który trzeba podać ${pl(h)} ${PORA[z.pora]||''}`})}
   }else{
    if(a.pzas)o.push({a,typ:'zas',data:a.pzas,co:'Zasuszenie',op:`wycielenie ${pl(a.termin)}`});
-   if(a.termin)o.push({a,typ:'wyc',data:a.termin,co:'Wycielenie',op:`${a.g==='jalowka'?'jałówka, ':''}buhaj ${a.buhaj||'?'}`});
+   if(a.termin)o.push({a,typ:'wyc',data:a.termin,co:'Wycielenie',op:`buhaj ${a.buhaj||'?'}`});
    if(a.stan==='Kryta nieskut.'&&!zadania.some(z=>!z.done&&z.kolczyk===a.k))o.push({a,typ:'nie',data:T,co:'Niecielna, brak planu',op:'zaplanuj hormon, wkładkę albo krycie'});
   }}
  return o.sort((x,y)=>x.data<y.data?-1:1)}
@@ -228,7 +232,9 @@ const zad=(a,kal,typ,data,pora,co,uw)=>dodaj('zadania',{kal,typ,data,pora:pora||
 function stanUI(){const n=Object.values(pend).reduce((a,b)=>a+b,0);
  $('proba').hidden=!proba;
  $('st').textContent=proba?'To kopia danych. Dzień próbny: '+dzien(today())+'.':bladBazy||(!db?'':!ready.sztuki?'Wczytuję dane…':!navigator.onLine?`Bez internetu. ${n?`Do wysłania: ${n}.`:'Możesz pracować normalnie.'}`:n?`Wysyłam zmiany: ${n}`:'Wszystko zapisane w bazie.')}
-const tg=a=>a?.k?`<span class="tag">${esc(nr(a.k))}</span>`:'';
+const rodz=a=>a?.g==='jalowka'?'jałówka':'krowa';
+const rz=a=>a?.g?`<span class="rz${a.g==='jalowka'?' j':''}">${rodz(a)}</span>`:'';
+const tg=a=>a?.k?`<span class="tag">${esc(nr(a.k))}</span>${rz(a)}`:'';
 function poz(z){if(z.typ==='wizyta')return `<div class="it wet${z.done?' done':''}"><p><b style="font-size:18px">${esc(z.co)}</b>${z.pora?` <span class="pr">${PORA[z.pora]}</span>`:''}${z.uwagi?`<small>${esc(z.uwagi)}</small>`:''}</p><div class="a"><button class="btn s" data-a="usun" data-id="${esc(z.id)}">Odwołaj</button></div></div>`;
  const a=A.get(z.kolczyk)||{n:z.zwierze||'Ogólne',k:z.kolczyk};
  return `<div class="it ${z.kal}${z.done?' done':''}"><button class="n" data-a="${A.has(z.kolczyk)?'krowa':'edzad'}" data-k="${esc(z.kolczyk)}" data-id="${esc(z.id)}"><b>${esc(a.n)}</b>${tg(a)}</button><p>${z.pora?`<span class="pr">${PORA[z.pora]||''}</span> · `:''}${esc(z.co)}${!z.done&&jestH(z)&&z.typ!=='insem'&&['Pokryta','Do kontr. ciel.','Cielna'].includes(a.stan)&&!/ciel/i.test(z.uwagi||'')?`<small class="err">${a.stan==='Cielna'?'W bazie jest jako cielna!':'Kryta '+pl(a.krycie)+', bez wyniku USG.'} Najpierw sprawdź cielność.</small>`:''}${z.uwagi?`<small>${esc(z.uwagi)}</small>`:''}${z.typ==='hormon'&&!z.done?`<small>USG: ${poT(A.get(z.kolczyk),z.data<today()?today():z.data,z.pora)}</small>`:''}${!z.done&&z.data<today()?`<small>zaległe od ${pl(z.data)}</small>`:''}</p><div class="a">${z.done?`<button class="btn s" data-a="przywroc" data-id="${esc(z.id)}">Przywróć</button>`:`<button class="btn p" data-a="zrob" data-id="${esc(z.id)}">${z.typ==='usg'||z.typ==='bad'||poH(z)?'Wynik':'Zrobione'}</button><button class="btn s" data-a="edzad" data-id="${esc(z.id)}">Zmień</button>${z.typ==='usg'&&A.has(z.kolczyk)?naWiz(a,'usg',z):''}`}</div></div>`}
@@ -271,7 +277,7 @@ function kalendarz(kal){
  <div class="cal ${kal}"><div class="hd"><button class="btn s" data-a="mies" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><h2>${pierw.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})}</h2><button class="btn s" data-a="mies" data-n="1" aria-label="Następny miesiąc">›</button></div><div class="gr">${['pn','wt','śr','cz','pt','so','nd'].map(x=>`<small>${x}</small>`).join('')}${g}</div><p class="hint" style="margin-top:6px">${kal==='wet'?'Niebieski dzień: umówiona wizyta, rano albo wieczorem. Napis w ramce: wizyta po hormonie, który jeszcze nie był podany. Liczba w pełnym kółku: ile zadań. Puste kółko: ile sztuk można zbadać od tego dnia. Stuknij dzień, żeby umówić albo przenieść wizytę.':'Pełne kółko: zadania. Puste kółko: przewidywane zasuszenia i wycielenia. Niebieski napis: wizyta weterynarza, w ramce przewidywana.'}</p></div>${h}`}
 const opis=a=>[a.stan||'bez statusu',a.zas?`zasuszona ${pl(a.zas)}`:'',a.termin?`wycielenie ${pl(a.termin)}`:a.krycie?`kryta ${pl(a.krycie)} ${a.buhaj}`:a.wyc?`wycielona ${pl(a.wyc)}`:''].filter(Boolean).join(' · ');
 function lista(){const s=q.trim().toUpperCase();
- return[...A.values()].filter(a=>a.g===filtr&&(!stan||a.stan===stan)||s).filter(a=>!s||a.n.toUpperCase().includes(s)||/^\d+$/.test(s)&&a.k.includes(s)).sort((a,b)=>a.n.localeCompare(b.n,'pl')).map(a=>`<button class="cow" data-a="krowa" data-k="${esc(a.k)}"><b>${esc(a.n)}</b>${tg(a)}<span>${esc(opis(a))}</span></button>`).join('')||'<p class="no">Nie ma takiej sztuki.</p>'}
+ return[...A.values()].filter(a=>a.g===filtr&&(!stan||a.stan===stan)||s).filter(a=>!s||a.n.toUpperCase().includes(s)||/^\d+$/.test(s)&&a.k.includes(s)).sort((a,b)=>a.n.localeCompare(b.n,'pl')).map(a=>`<button class="cow" data-a="krowa" data-k="${esc(a.k)}"><b>${esc(a.n)}</b><span class="tg">${tg(a)}</span><span>${esc(opis(a))}</span></button>`).join('')||'<p class="no">Nie ma takiej sztuki.</p>'}
 function widokKrow(){const n=g=>[...A.values()].filter(a=>a.g===g).length,l=[...A.values()].filter(a=>a.g===filtr);
  return `<input id="szukaj" type="search" placeholder="Nazwa albo numer kolczyka" aria-label="Szukaj" autocomplete="off" value="${esc(q)}"><div class="chips"><button data-a="gr" data-g="krowa" aria-pressed="${filtr==='krowa'}">Krowy ${n('krowa')}</button><button data-a="gr" data-g="jalowka" aria-pressed="${filtr==='jalowka'}">Jałówki ${n('jalowka')}</button></div><label>Rozród<select id="fst"><option value="">Wszystkie</option>${STANY.map(s=>[s,l.filter(a=>a.stan===s).length]).filter(x=>x[1]).map(([s,c])=>`<option value="${s}"${s===stan?' selected':''}>${s} (${c})</option>`).join('')}</select></label><div id="lista">${lista()}</div>`}
 function render(){zloz();stanUI();const T=today();
@@ -281,7 +287,7 @@ function render(){zloz();stanUI();const T=today();
  $('nk').textContent=A.size;
  if(tab==='krowy'&&$('szukaj')&&document.activeElement===$('szukaj'))$('lista').innerHTML=lista();
  else $('w').innerHTML=!db?logowanie():!ready.sztuki?'':!sztuki.length?pusto():tab==='krowy'?widokKrow():kalendarz(tab);
- $('sztuki').innerHTML=[...A.values()].map(a=>`<option value="${esc(lab(a))}">`).join('');
+ $('sztuki').innerHTML=[...A.values()].map(a=>`<option value="${esc(lab(a))}" label="${esc(lab(a))}, ${rodz(a)}">`).join('');
  $('buhaje').innerHTML=[...new Set([...BUHAJE,...[...A.values()].map(a=>a.buhaj).filter(Boolean)])].map(b=>`<option value="${esc(b)}">`).join('')}
 
 /* ---------- okna ---------- */
@@ -294,7 +300,7 @@ const zapB=(t='Zapisz')=>`<p class="err" role="alert"></p><button class="btn p">
 const dalej=()=>`<div id="dalej" hidden>${rad('co','Co dalej?',[['','Nic'],['hormon','Hormon'],['wkladka','Wkładka'],['cysta','Cysta'],['powt','Powtórzyć badanie']],'')}<div id="dk" hidden style="margin-top:12px"><div class="st">${inp('dkd','Dzień','date',today())}${pora('dkp',terazP())}</div><p class="hint" id="dkh"></p></div></div>`;
 const OKNA={
  krowa({k}){const a=A.get(k);if(!a)return;const H=[...dziennik.filter(x=>x.kolczyk===k).map(x=>[x.data,x.zd,x.opis])].sort((x,y)=>x[0]<y[0]?1:-1),Z=zadania.filter(z=>z.kolczyk===k&&!z.done).sort((x,y)=>x.data<y.data?-1:1);
-  const F=[['Kolczyk',a.k],['Rozród',a.stan],['Ostatnie krycie',a.krycie&&`${pl(a.krycie)} ${a.buhaj} (${diff(a.krycie,today())} dni temu)`],['Wycielenie, termin',pl(a.termin)],['Zasuszenie, termin',pl(a.pzas)],['Zasuszona',pl(a.zas)],['Ostatnie wycielenie',a.wyc&&`${pl(a.wyc)} (${diff(a.wyc,today())} dni temu)`],['Laktacja',a.lak],['Mleko 11.12',a.mleko&&a.mleko+' kg'],['Komórki',a.lks&&a.lks+' tys.'],['Urodzona',pl(a.ur)],['Uwagi',a.uw]].filter(f=>f[1]);
+  const F=[['Rodzaj',rodz(a)],['Kolczyk',a.k],['Rozród',a.stan],['Ostatnie krycie',a.krycie&&`${pl(a.krycie)} ${a.buhaj} (${diff(a.krycie,today())} dni temu)`],['Wycielenie, termin',pl(a.termin)],['Zasuszenie, termin',pl(a.pzas)],['Zasuszona',pl(a.zas)],['Ostatnie wycielenie',a.wyc&&`${pl(a.wyc)} (${diff(a.wyc,today())} dni temu)`],['Laktacja',a.lak],['Mleko 11.12',a.mleko&&a.mleko+' kg'],['Komórki',a.lks&&a.lks+' tys.'],['Urodzona',pl(a.ur)],['Uwagi',a.uw]].filter(f=>f[1]);
   return[a.n,`<dl>${F.map(([t,x])=>`<dt>${t}</dt><dd>${esc(x)}</dd>`).join('')}</dl><h3>Wpisz</h3><div class="row">${[['kryj','Krycie'],['wynik','Wynik USG'],['ruja','Ruja'],...(a.g==='krowa'&&!a.zas?[['zasusz','Zasuszenie']]:[]),...(a.stan==='Cielna'?[['wyciel','Wycielenie']]:[]),['inne','Inne zdarzenie'],['plan','Zaplanuj zabieg'],['popraw','Popraw dane']].map(([x,t])=>`<button class="btn" data-a="${x}" data-k="${esc(k)}">${t}</button>`).join('')}</div>${Z.length?`<h3>Zaplanowane</h3><ul class="hi">${Z.map(z=>`<li><b>${pl(z.data)} ${PORA[z.pora]||''}</b> ${esc(z.co)}</li>`).join('')}</ul>`:''}<h3>Historia od 1.10.2026</h3><ul class="hi">${H.map(h=>`<li><b>${pl(h[0])} ${esc(h[1])}</b> ${esc(h[2])}</li>`).join('')||'<li>Brak wpisów.</li>'}</ul>`]},
  kryj({k}){const a=A.get(k);return[`Krycie: ${a.n}`,`<form>${inp('f-d','Data','date',today(),'required')}${inp('f-b','Buhaj','text','','list="buhaje" required autocomplete="off"')}<label class="c"><input type="checkbox" id="f-s">Nasienie seksowane</label>${inp('f-kto','Kto inseminował','text','Marek','autocomplete="off"')}${zapB()}</form>`,async()=>{const b=v('f-b').toUpperCase();return zapisz(`${a.n}: krycie zapisane, USG od ${pl(add(v('f-d'),USG))}.`,async()=>{for(const z of zadania.filter(z=>z.typ==='insem'&&!z.done&&z.kolczyk===k))await popraw('zadania',z.id,{done:true,doneData:v('f-d')});await zm(a,{stan:'Pokryta',krycie:v('f-d'),buhaj:b},{data:v('f-d'),zd:'Pokrycie',opis:['Inseminacja',b,$('f-s').checked?'nasienie seksowane':'',v('f-kto')].filter(Boolean).join(', ')})})}]},
  wynik({k,id}){const a=A.get(k),z=zadania.find(x=>x.id===id),bad=a.stan==='Do badania';
@@ -337,7 +343,7 @@ const OKNA={
    if(jest&&!L.length){blad('Na ten dzień i porę wizyta jest już umówiona.');return false}
    return zapisz(`Wizyta umówiona: ${kiedy(d,p)}${L.length?`, ${L.length} szt.`:''}.`,async()=>{if(!jest)await zad(null,'wet','wizyta',d,p,'Wizyta weterynarza',u);for(const o of L)await zad(o.a,'wet',o.typ,d,p,o.co,o.op)})}]},
  przenies({d}){const l=wizyty0(d),ps=[...new Set(l.map(z=>z.pora||''))];
-  return['Przenieś wizytę',`<form><p class="hint">Teraz: ${dzien(d)} ${ps.map(p=>PORA[p]).filter(Boolean).join(' i ')}</p><div class="st">${inp('f-d','Nowy dzień','date',d,'required')}${pora('p',ps.length===1?ps[0]:'rano')}</div><fieldset><legend>Co przenieść</legend>${l.map(z=>`<label class="c"><input type="checkbox" name="pz" value="${esc(z.id)}" checked><span><b>${esc(z.typ==='wizyta'?'Termin wizyty':A.has(z.kolczyk)?lab(A.get(z.kolczyk)):z.zwierze||'Ogólne')}</b> ${z.typ==='wizyta'?'':esc(z.co)}${z.pora?', '+PORA[z.pora]:''}</span></label>`).join('')}</fieldset><p class="hint" style="color:var(--zab);font-weight:600" id="po"></p>${zapB('Przenieś')}</form>`,async()=>{const Z=zazn(l),nd=v('f-d'),np=r('p');
+  return['Przenieś wizytę',`<form><p class="hint">Teraz: ${dzien(d)} ${ps.map(p=>PORA[p]).filter(Boolean).join(' i ')}</p><div class="st">${inp('f-d','Nowy dzień','date',d,'required')}${pora('p',ps.length===1?ps[0]:'rano')}</div><fieldset><legend>Co przenieść</legend>${l.map(z=>`<label class="c"><input type="checkbox" name="pz" value="${esc(z.id)}" checked><span><b>${esc(z.typ==='wizyta'?'Termin wizyty':A.has(z.kolczyk)?lab(A.get(z.kolczyk)):z.zwierze||'Ogólne')}</b> ${rz(A.get(z.kolczyk))} ${z.typ==='wizyta'?'':esc(z.co)}${z.pora?', '+PORA[z.pora]:''}</span></label>`).join('')}</fieldset><p class="hint" style="color:var(--zab);font-weight:600" id="po"></p>${zapB('Przenieś')}</form>`,async()=>{const Z=zazn(l),nd=v('f-d'),np=r('p');
    if(!Z.length){blad('Zaznacz, co przenieść.');return false}if(nd<today()){blad('Ten dzień już minął.');return false}if(Z.every(z=>z.data===nd&&(z.pora||'')===np)){blad('Wybierz inny dzień albo porę.');return false}
    return zapisz(`Wizyta przeniesiona na: ${kiedy(nd,np)}.`,async()=>{for(const z of Z){if(z.typ==='wizyta'&&zadania.some(x=>x.id!==z.id&&x.typ==='wizyta'&&!x.done&&x.data===nd&&x.pora===np))await skasuj('zadania',z.id);else await popraw('zadania',z.id,{data:nd,pora:np})}})}]},
  menu(){if(!db)return['Menu','<p>Najpierw się zaloguj.</p>'];if(proba)return['Menu','<p>Pracujesz na kopii danych. Wszystko, co tu wpiszesz, zniknie po zakończeniu próby, a prawdziwa baza się nie zmieni.</p><div class="row"><button class="btn p" data-a="probaKoniec">Zakończ próbę</button></div>'];
@@ -353,7 +359,7 @@ async function nast(a,c,d,p,od){
  if(c==='cysta')await zad(a,'wet','kontrola',d,p,'USG kontrolne, cysta',`cysta ${pl(od)}`);
  if(c==='powt')await zad(a,'wet','usg',d,p,'USG, powtórka')}
 let akcja=null;
-function otworz(k,args={}){const o=OKNA[k]?.(args);if(!o)return;dlg={k,args};$('dt').textContent=o[0];$('dbody').innerHTML=o[1];akcja=o[2];if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;pokaz()}
+function otworz(k,args={}){const o=OKNA[k]?.(args);if(!o)return;dlg={k,args};const oa=A.get(args.k||zadania.find(z=>z.id===args.id)?.kolczyk);$('dt').innerHTML=esc(o[0])+(oa?' '+rz(oa):'');$('dbody').innerHTML=o[1];akcja=o[2];if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;pokaz()}
 function zamknij(){dlg=null;akcja=null;$('dlg').close()}
 $('dlg').addEventListener('close',()=>{dlg=null});
 const RODZ={wet:[['usg','USG na cielność'],['kontrola','USG po hormonie'],['kontrola2','USG kontrolne, cysta'],['inne','Inne']],zab:[['hormon','Podać hormon'],['insem','Inseminować'],['wk','Założyć wkładkę'],['wk2','Wyjąć wkładkę'],['inne','Inne']]};
@@ -368,7 +374,7 @@ function pokaz(e){
  if($('hh')){const d=v('f-d');$('hh').textContent=isD(d)?`Weterynarz na USG za ${GODZ(a)} godz.: ${poT(a,d,r('hp'))}. Wizyta zapisze się sama.`:''}
  if($('po')){const nd=v('f-d'),np=r('p'),Z=zazn(wizyty0(dlg.args.d)).filter(z=>A.has(z.kolczyk)&&(z.data!==nd||(z.pora||'')!==np)),H=Z.filter(poH),W=Z.filter(z=>z.typ==='usg'&&isD(nd)&&nd<badacOd(A.get(z.kolczyk),'usg')),N=l=>l.map(z=>A.get(z.kolczyk).n).join(', ');
   $('po').textContent=[H.length?`${N(H)}: USG po hormonie ma stały termin (krowa 72, jałówka 60 godzin). Zmień go tylko, jeśli weterynarz się zgadza.`:'',W.length?`${N(W)}: tego dnia będzie mniej niż ${USG} dni po kryciu.`:''].filter(Boolean).join(' ')}
- if($('wl')&&(!e||id==='f-d')){const d=v('f-d');$('wl').innerHTML=auto('wet').filter(o=>o.typ!=='poh'&&isD(d)&&o.data<=d).map(o=>`<label class="c"><input type="checkbox" id="w-${esc(nr(o.a.k))}" value="${esc(o.a.k)}" checked><span><b>${esc(lab(o.a))}</b> ${esc(o.co)}, ${esc(o.op)}</span></label>`).join('')||'<p class="no">Na ten dzień nikt nie czeka na badanie.</p>'}}
+ if($('wl')&&(!e||id==='f-d')){const d=v('f-d');$('wl').innerHTML=auto('wet').filter(o=>o.typ!=='poh'&&isD(d)&&o.data<=d).map(o=>`<label class="c"><input type="checkbox" id="w-${esc(nr(o.a.k))}" value="${esc(o.a.k)}" checked><span><b>${esc(lab(o.a))}</b> ${rz(o.a)} ${esc(o.co)}, ${esc(o.op)}</span></label>`).join('')||'<p class="no">Na ten dzień nikt nie czeka na badanie.</p>'}}
 $('dlg').addEventListener('change',pokaz);
 $('dlg').addEventListener('focusin',e=>{if(e.target.id==='f-kto')e.target.select()}); /* od razu można wpisać kogoś innego */
 $('dlg').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('.btn.p');b.disabled=true;const ok=await akcja?.();b.disabled=false;if(ok)zamknij()});
@@ -391,7 +397,7 @@ document.addEventListener('click',async e=>{
  if(a==='mies'){const[y,m]=mies.split('-').map(Number);mies=ymd(new Date(y,m-1+Number(b.dataset.n),1)).slice(0,7);sel='';return render()}
  if(a==='gr'){filtr=b.dataset.g;stan='';return render()}
  if(a==='kopiuj'){const L=zadania.filter(z=>z.kal==='wet'&&z.data===d&&!z.done&&z.typ!=='wizyta').sort((x,y)=>(x.pora==='wieczor')-(y.pora==='wieczor'));
-  try{await navigator.clipboard.writeText(`Wizyta ${pl(d)}\n`+L.map((z,i)=>`${i+1}. ${z.zwierze} ${nr(z.kolczyk)}: ${z.co}${z.pora?' ('+PORA[z.pora]+')':''}`).join('\n'));toast('Lista skopiowana. Możesz ją wkleić do SMS-a.')}catch(_){toast('Telefon nie pozwolił skopiować listy.')}return}
+  try{await navigator.clipboard.writeText(`Wizyta ${pl(d)}\n`+L.map((z,i)=>`${i+1}. ${z.zwierze} ${nr(z.kolczyk)}${A.has(z.kolczyk)?' ('+rodz(A.get(z.kolczyk))+')':''}: ${z.co}${z.pora?' ('+PORA[z.pora]+')':''}`).join('\n'));toast('Lista skopiowana. Możesz ją wkleić do SMS-a.')}catch(_){toast('Telefon nie pozwolił skopiować listy.')}return}
  if(a==='przywroc')return zapisz('Zadanie przywrócone.',()=>popraw('zadania',id,{done:false,doneData:''}));
  if(a==='usun'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Na pewno usunąć?';return}if(await zapisz('Usunięto.',()=>skasuj('zadania',id)))zamknij();return}
  if(a==='zrob'){const z=zadania.find(x=>x.id===id);return otworz(!A.has(z.kolczyk)?'zrob':poH(z)?'pohorm':z.typ==='insem'?'kryj':(z.typ==='usg'||z.typ==='bad')&&A.has(z.kolczyk)?'wynik':'zrob',{id,k:z.kolczyk})}
