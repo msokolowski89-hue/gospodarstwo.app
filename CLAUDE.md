@@ -71,6 +71,7 @@ To jest **główna baza krów** (decyzja użytkownika z 31.12.2026). Nie korzyst
 - `obora_dziennik/{id}`: `data, kolczyk, zwierze, zd, opis, zr, created`.
 - Terminy: USG 30 dni po kryciu, wycielenie +280, zasuszenie 42 dni przed wycieleniem (inne niż w aplikacji polowej).
 - Schemat hormonu (użytkownik, 31.12.2026): 72 godziny po podaniu, o tej samej porze (rano albo wieczorem), weterynarz robi USG i decyduje: ponowny hormon albo inseminacja. Odhaczenie hormonu samo zapisuje wizytę (`HUSG`), okno `pohorm` zapisuje decyzję, a decyzja „inseminować” tworzy zadanie `typ: insem`, które zamyka wpis krycia.
+- Tryb próbny (Menu): `db` zastępuje atrapa `probaDb` z kopią danych w pamięci i `localStorage` (`mo-proba`), działa też po ponownym otwarciu aplikacji, aż do „Zakończ próbę”. Każdy nowy zapis musi iść przez `db`, nigdy bezpośrednio przez `fdb`.
 - `obora/index.html` edytuje się bezpośrednio. Po każdej zmianie plików podnieś `WERSJA` w `obora/sw.js`, inaczej telefon zostanie na starej wersji.
 - Na `localhost` aplikacja łączy się z emulatorami Firebase (auth 9099, firestore 8080), nie z prawdziwą bazą.
 
