@@ -309,7 +309,7 @@ const OKNA={
  plan({k}){const a=A.get(k);return[`Zaplanuj: ${a.n}`,`<form>${dalej().replace(' hidden','')}${zapB()}</form>`,async()=>{const c=r('co');if(!c){blad('Wybierz zabieg.');return false}if(!isD(v('dkd'))){blad('Podaj dzień.');return false}return zapisz(`${a.n}: zaplanowano.`,()=>nast(a,c,v('dkd'),r('dkp'),today()))}]},
  zrob({id}){const z=zadania.find(x=>x.id===id),a=A.get(z.kolczyk),h=z.typ==='hormon';
   return[`${z.co}: ${a?.n||'zrobione'}`,`<form>${inp('f-d','Wykonano dnia','date',today(),'required')}${h?pora('hp',z.pora||terazP())+'<p class="hint" id="hh"></p>':''}<label>Uwagi<textarea id="f-u"></textarea></label>${zapB('Zapisz jako zrobione')}</form>`,async()=>{const d=v('f-d'),u=v('f-u');
-   return zapisz(`${a?.n||z.co}: zrobione.`,async()=>{await popraw('zadania',id,{done:true,doneData:d});
+   return zapisz(h&&a?`${a.n}: hormon podany. Wizyta weterynarza na USG: ${dzien(add(d,HUSG))} ${PORA[r('hp')]||''}`.trim()+'.':`${a?.n||z.co}: zrobione.`,async()=>{await popraw('zadania',id,{done:true,doneData:d});
     if(a){const p=h?r('hp'):z.pora,set=h&&/^Hormon do podania [\d.]+( \S+)?\.?$/.test(a.uw)?{uw:`Hormon podany ${pl(d)}${p?' '+PORA[p]:''}.`}:{};
      await zm(a,set,{data:d,zd:h?'Hormon':'Inne',opis:(h?'Podany'+(p?' '+PORA[p]:''):z.co+', zrobione')+(u?'. '+u:'')});
      if(h){await zad(a,'wet','kontrola',add(d,HUSG),p,'USG po hormonie',`hormon ${pl(d)} ${PORA[p]||''}`)}}})}]},
