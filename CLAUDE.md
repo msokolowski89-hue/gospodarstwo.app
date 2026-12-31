@@ -72,3 +72,11 @@ To jest **główna baza krów** (decyzja użytkownika z 31.12.2026). Nie korzyst
 - Terminy: USG 30 dni po kryciu, wycielenie +280, zasuszenie 42 dni przed wycieleniem (inne niż w aplikacji polowej).
 - `obora/index.html` edytuje się bezpośrednio. Po każdej zmianie plików podnieś `WERSJA` w `obora/sw.js`, inaczej telefon zostanie na starej wersji.
 - Na `localhost` aplikacja łączy się z emulatorami Firebase (auth 9099, firestore 8080), nie z prawdziwą bazą.
+
+### Aplikacja na iPhone'a (katalog `ios-obora/`)
+
+Użytkownik chce zwykłej aplikacji, nie strony (decyzja z 31.12.2026): wgrywanej z Maca kablem przez Xcode na darmowym koncie Apple. Wygasa po 7 dniach i trzeba ją wtedy wgrać ponownie.
+- Capacitor 9 (Node 24+): ekrany pochodzą z `obora/index.html`, składa je `ios-obora/zbuduj-www.mjs`. Różnice dla iPhone'a (logowanie Google, udostępnianie pliku) są w `ios-obora/src/natywna.js` jako `window.NATYWNA`.
+- Zmiana ekranów: edytuj `obora/index.html`, potem `cd ios-obora && npm install && npm run sync`, na Macu `./zainstaluj-mac.sh`.
+- Gałąź `obora-ios-mac` zawiera dodatkowo wynik `npm run sync` i potrzebne pakiety z `node_modules`, żeby Mac nie potrzebował Node.js. Nie łącz jej z `main`.
+- Aplikacja w Firebase: „Obora iPhone”, `io.github.msokolowski89hue.obora`. `GoogleService-Info.plist` leży tylko na Macu, w `ios-obora/ios/App/App/`.
