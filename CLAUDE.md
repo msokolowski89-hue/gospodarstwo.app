@@ -67,8 +67,11 @@ Osobna aplikacja (PWA) pod adresem https://msokolowski89-hue.github.io/gospodars
 To jest **główna baza krów** (decyzja użytkownika z 31.12.2026). Nie korzysta z kolekcji `krowy` i `rozrod` aplikacji polowej.
 
 - `obora_sztuki/{pełny numer kolczyka}`: `g (krowa | jalowka), n (nazwa), stan (rozród), krycie, buhaj, wyc, zas, ur, lak, mleko, lks, uw, ubyla (true = nie pokazuj)`. Daty RRRR-MM-DD, brak = "".
+  `g` może też być `byczek` (bez `stan` i bez rozrodu). Pola dodatkowe: `spr` (true = na sprzedaż), `matka` (kolczyk). Zakładka Krowy = `g: krowa`, zakładka Jałówki = reszta.
 - `obora_zadania/{id}`: `kal (wet | zab), typ (usg | kontrola | wizyta | hormon | insem | inne), data, pora (rano | wieczor | ""), kolczyk, zwierze, co, uwagi, done, doneData, created`.
 - `obora_dziennik/{id}`: `data, kolczyk, zwierze, zd, opis, zr, created`.
+- W `obora_dziennik` są też: `zd: Notatka` (treść w `opis`), `zd: Próba mleka` (`mleko, tl, bi, lks`; karta pokazuje najnowszy wynik każdego pola), `zd: Poronienie` oraz bank nasienia.
+- Bank nasienia: wpisy `zd: Bank nasienia` z polami `typ (stan | dostawa), buhaj, seks, ile, wie (wieszak)`. Liczbę słomek liczy `bank()`: ostatni `stan` plus późniejsze dostawy minus późniejsze `zd: Pokrycie` z tym samym `buhaj` i `seks` (kolejność według `created`). Nie zapisuj liczby osobno. Źródło stanów: SOL → Bank nasienia.
 - Terminy: USG 30 dni po kryciu, wycielenie +280, zasuszenie 42 dni przed wycieleniem (inne niż w aplikacji polowej).
 - Schemat hormonu (użytkownik, 31.12.2026): krowa 72 godziny po podaniu (ta sama pora), jałówka 60 godzin (rano → wieczór za 2 dni, wieczór → rano za 3 dni) ma USG u weterynarza, który decyduje: ponowny hormon albo inseminacja. Odhaczenie hormonu samo zapisuje wizytę (funkcja `po`), okno `pohorm` zapisuje decyzję, a decyzja „inseminować” tworzy zadanie `typ: insem`, które zamyka wpis krycia.
 - Leczenie = wpis `obora_dziennik` z `zd: Leczenie` i polami `choroba, lek, koniec (ostatnie podanie), karMleko, karMieso (dni, 0 = brak), uwL`. Karencja trwa do `koniec` + dni włącznie i liczy ją `zloz()` (`karM`, `karS`).
