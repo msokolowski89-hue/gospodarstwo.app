@@ -17,7 +17,7 @@ B=(xcodebuild -project App.xcodeproj -scheme App -configuration Release -derived
 case "${1:-}" in
   symulator) "${B[@]}" -destination 'generic/platform=iOS Simulator' build
     echo "Gotowe: ios-obora/build/Build/Products/Release-iphonesimulator/App.app" ;;
-  iphone) "${B[@]}" -destination "generic/platform=iOS" -allowProvisioningUpdates DEVELOPMENT_TEAM="$3" CODE_SIGN_STYLE=Automatic build
+  iphone) "${B[@]}" -destination "id=$2" -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$3" CODE_SIGN_STYLE=Automatic build
     xcrun devicectl device install app --device "$2" ../../build/Build/Products/Release-iphoneos/App.app
     echo "Wgrane. Aplikacja działa 7 dni, potem trzeba uruchomić to polecenie ponownie." ;;
   *) sed -n 2,5p ../../zainstaluj-mac.sh; exit 1 ;;
