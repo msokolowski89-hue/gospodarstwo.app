@@ -63,7 +63,10 @@ nav button[aria-selected=true]{background:var(--tag);color:#17170f}
 .day{margin:0 0 18px}
 .day>.row{border-bottom:2px solid var(--ink);padding-bottom:6px}
 .day h2{font-size:23px}.day h2::first-letter{text-transform:uppercase}
-.day.late h2{color:var(--zab)}
+.day.late h2,.day h3.late{color:var(--zab)}
+.day h3{font-size:19px;padding-top:14px}.day h3::first-letter{text-transform:uppercase}
+.it p small.err{color:var(--zab)}
+.hor{margin-top:16px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .it .n{border:0;background:none;padding:0;text-align:start;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:30px}
 .it .n b{font:800 23px/1.05 "Barlow Condensed",Barlow,sans-serif}
@@ -200,9 +203,15 @@ function stanUI(){const n=Object.values(pend).reduce((a,b)=>a+b,0);
  $('st').textContent=bladBazy||(!db?'':!ready.sztuki?'Wczytuję dane…':!navigator.onLine?`Bez internetu. ${n?`Do wysłania: ${n}.`:'Możesz pracować normalnie.'}`:n?`Wysyłam zmiany: ${n}`:'Wszystko zapisane w bazie.')}
 const tg=a=>a?.k?`<span class="tag">${esc(nr(a.k))}</span>`:'';
 function poz(z){const a=A.get(z.kolczyk)||{n:z.zwierze||'Ogólne',k:z.kolczyk};
- return `<div class="it ${z.kal}${z.done?' done':''}"><button class="n" data-a="${A.has(z.kolczyk)?'krowa':'edzad'}" data-k="${esc(z.kolczyk)}" data-id="${esc(z.id)}"><b>${esc(a.n)}</b>${tg(a)}</button><p>${z.pora?`<span class="pr">${PORA[z.pora]||''}</span> · `:''}${esc(z.co)}${z.uwagi?`<small>${esc(z.uwagi)}</small>`:''}${!z.done&&z.data<today()?`<small>zaległe od ${pl(z.data)}</small>`:''}</p><div class="a">${z.done?`<button class="btn s" data-a="przywroc" data-id="${esc(z.id)}">Przywróć</button>`:`<button class="btn p" data-a="zrob" data-id="${esc(z.id)}">${z.typ==='usg'||z.typ==='bad'?'Wynik':'Zrobione'}</button><button class="btn s" data-a="edzad" data-id="${esc(z.id)}">Zmień</button>`}</div></div>`}
+ return `<div class="it ${z.kal}${z.done?' done':''}"><button class="n" data-a="${A.has(z.kolczyk)?'krowa':'edzad'}" data-k="${esc(z.kolczyk)}" data-id="${esc(z.id)}"><b>${esc(a.n)}</b>${tg(a)}</button><p>${z.pora?`<span class="pr">${PORA[z.pora]||''}</span> · `:''}${esc(z.co)}${!z.done&&jestH(z)&&['Pokryta','Do kontr. ciel.','Cielna'].includes(a.stan)&&!/ciel/i.test(z.uwagi||'')?`<small class="err">${a.stan==='Cielna'?'W bazie jest jako cielna!':'Kryta '+pl(a.krycie)+', bez wyniku USG.'} Najpierw sprawdź cielność.</small>`:''}${z.uwagi?`<small>${esc(z.uwagi)}</small>`:''}${!z.done&&z.data<today()?`<small>zaległe od ${pl(z.data)}</small>`:''}</p><div class="a">${z.done?`<button class="btn s" data-a="przywroc" data-id="${esc(z.id)}">Przywróć</button>`:`<button class="btn p" data-a="zrob" data-id="${esc(z.id)}">${z.typ==='usg'||z.typ==='bad'?'Wynik':'Zrobione'}</button><button class="btn s" data-a="edzad" data-id="${esc(z.id)}">Zmień</button>`}</div></div>`}
 function apoz(o,kal){const B={usg:[['wynik','Wynik']],bad:[['wynik','Wynik']],zas:[['zasusz','Zasuszona']],wyc:[['wyciel','Wycieliła się']],nie:[['plan','Zaplanuj']]}[o.typ];
  return `<div class="it ${kal}"><button class="n" data-a="krowa" data-k="${esc(o.a.k)}"><b>${esc(o.a.n)}</b>${tg(o.a)}</button><p>${esc(o.co)}<small>${esc(o.op)}</small></p><div class="a">${B.map(([a,t])=>`<button class="btn s" data-a="${a}" data-k="${esc(o.a.k)}">${t}</button>`).join('')}</div></div>`}
+/* hormony i wkładki: osobna lista na górze zakładki Zabiegi */
+const jestH=z=>z.kal==='zab'&&(z.typ==='hormon'||/hormon|wkładk/i.test(z.co||''));
+const ktory=(d,T)=>d===T?'Dziś, ':d===add(T,1)?'Jutro, ':'';
+function hormony(T,bezPlanu){const l=zadania.filter(z=>jestH(z)&&!z.done&&isD(z.data)).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:(a.pora==='wieczor')-(b.pora==='wieczor')||a.zwierze.localeCompare(b.zwierze,'pl'));
+ const dni=[...new Set(l.map(z=>z.data<T?'':z.data))];
+ return `<section class="day hor"><div class="row"><h2>Hormony</h2><button class="btn s" data-a="nowe">Dodaj</button></div>${dni.map(d=>`<h3${d?'':' class="late"'}>${d?ktory(d,T)+dzien(d):'Zaległe'}</h3>${l.filter(z=>d?z.data===d:z.data<T).map(poz).join('')}`).join('')||'<p class="no">Żadna krowa nie ma zaplanowanego hormonu.</p>'}${bezPlanu.length?`<h3>Niecielne, bez planu</h3>${bezPlanu.map(o=>apoz(o,'zab')).join('')}`:''}</section>`}
 function kalendarz(kal){
  const T=today(),au=auto(kal),mine=zadania.filter(z=>z.kal===kal&&isD(z.data)),[y,m]=mies.split('-').map(Number),pierw=new Date(y,m-1,1),st=(pierw.getDay()+6)%7,ile=new Date(y,m,0).getDate();
  const czeka=au.filter(o=>kal==='wet'?o.data<=T:o.typ==='nie'),plan=au.filter(o=>!czeka.includes(o));
@@ -212,14 +221,14 @@ function kalendarz(kal){
  const byP=(a,b)=>(a.pora==='wieczor')-(b.pora==='wieczor')||(a.created||0)-(b.created||0);
  const blok=(d,t,cls,zs,as,ex='')=>`<section class="day ${cls||''}"><div class="row"><h2>${t}</h2>${ex}</div>${zs.sort(byP).map(poz).join('')}${as.map(o=>apoz(o,kal)).join('')}${zs.length||as.length?'':'<p class="no">Nic nie zaplanowano.</p>'}</section>`;
  const kop=d=>kal==='wet'?`<button class="btn s" data-a="kopiuj" data-d="${d}">Kopiuj listę</button>`:'';
- let h='';
+ let h='';const wid=kal==='zab'&&!sel?mine.filter(z=>!jestH(z)):mine;
  if(sel)h=blok(sel,dzien(sel),'',mine.filter(z=>z.data===sel),plan.filter(o=>o.data===sel),kop(sel)+`<button class="btn s" data-a="dzien" data-d="${sel}">Wszystkie dni</button>`);
- else{const late=mine.filter(z=>!z.done&&z.data<T),lp=plan.filter(o=>o.data<T);
+ else{const late=wid.filter(z=>!z.done&&z.data<T),lp=plan.filter(o=>o.data<T);
   if(late.length||lp.length)h+=blok('','Zaległe','late',late,lp);
-  if(czeka.length)h+=blok('',kal==='wet'?'Czekają na weterynarza':'Do zaplanowania','',[],czeka);
-  const dni=[...new Set([...mine.filter(z=>!z.done&&z.data>=T).map(z=>z.data),...plan.filter(o=>o.data>=T&&o.data<=add(T,30)).map(o=>o.data)])].sort();
-  h+=dni.map(d=>blok(d,(d===T?'Dziś, ':d===add(T,1)?'Jutro, ':'')+dzien(d),'',mine.filter(z=>!z.done&&z.data===d),plan.filter(o=>o.data===d),mine.some(z=>!z.done&&z.data===d)?kop(d):'')).join('')||'<p class="no">Brak zadań na najbliższe 30 dni.</p>'}
- return `<div class="row">${kal==='wet'?'<button class="btn p" data-a="wizyta">Umów wizytę</button>':''}<button class="btn ${kal==='wet'?'':'p'}" data-a="nowe">Dodaj zadanie</button></div>
+  if(kal==='wet'&&czeka.length)h+=blok('','Czekają na weterynarza','',[],czeka);
+  const dni=[...new Set([...wid.filter(z=>!z.done&&z.data>=T).map(z=>z.data),...plan.filter(o=>o.data>=T&&o.data<=add(T,30)).map(o=>o.data)])].sort();
+  h+=dni.map(d=>blok(d,ktory(d,T)+dzien(d),'',wid.filter(z=>!z.done&&z.data===d),plan.filter(o=>o.data===d),wid.some(z=>!z.done&&z.data===d)?kop(d):'')).join('')||`<p class="no">${kal==='wet'?'Brak zadań':'Brak innych zabiegów'} na najbliższe 30 dni.</p>`}
+ return `<div class="row">${kal==='wet'?'<button class="btn p" data-a="wizyta">Umów wizytę</button>':''}<button class="btn ${kal==='wet'?'':'p'}" data-a="nowe">Dodaj zadanie</button></div>${kal==='zab'&&!sel?hormony(T,czeka):''}
  <div class="cal ${kal}"><div class="hd"><button class="btn s" data-a="mies" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><h2>${pierw.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})}</h2><button class="btn s" data-a="mies" data-n="1" aria-label="Następny miesiąc">›</button></div><div class="gr">${['pn','wt','śr','cz','pt','so','nd'].map(x=>`<small>${x}</small>`).join('')}${g}</div><p class="hint" style="margin-top:6px">Pełne kółko: zadania. Puste kółko: ${kal==='wet'?'od tego dnia można zrobić USG (30 dni po kryciu)':'przewidywane zasuszenia i wycielenia'}.</p></div>${h}`}
 const opis=a=>[a.stan||'bez statusu',a.zas?`zasuszona ${pl(a.zas)}`:'',a.termin?`wycielenie ${pl(a.termin)}`:a.krycie?`kryta ${pl(a.krycie)} ${a.buhaj}`:a.wyc?`wycielona ${pl(a.wyc)}`:''].filter(Boolean).join(' · ');
 function lista(){const s=q.trim().toUpperCase();
