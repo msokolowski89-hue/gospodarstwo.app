@@ -68,19 +68,15 @@ nav button[aria-selected=true]{background:var(--tag);color:#17170f}
 .d i.o{background:none;color:inherit;box-shadow:inset 0 0 0 2px var(--c)}
 .d[aria-pressed=true] i:not(.o){background:#17170f;color:#fff}
 .ik{width:20px;height:20px;vertical-align:-4px;margin-right:3px}.d u{text-decoration:none;font-size:13px;line-height:20px;white-space:nowrap}.d .ik{margin:0;width:21px;height:21px;vertical-align:-5px}.d[aria-pressed=true] .ik{--bg:#ffd21f}.d:not([aria-pressed=true]) .ik{--bg:var(--soft)}
+.leg{font-style:normal;font-weight:700;font-size:13px;line-height:20px;display:inline-block;padding:0 6px;border-radius:99px;background:var(--zab);color:var(--on);margin:2px 3px 2px 0}em.leg{background:var(--wet);border-radius:4px}.leg.o{background:none;color:var(--wet);box-shadow:inset 0 0 0 2px var(--wet)}
+summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:before{content:"›";font-size:22px;line-height:1}details[open]>summary:before{transform:rotate(90deg)}
+.it.cf b,.it.cf p{color:var(--mute)}.it.cf p span{text-decoration:line-through}
 .d em{font-style:normal;font-size:12px;line-height:16px;font-weight:700;white-space:nowrap;border-radius:4px;padding:0 3px;background:var(--wet);color:var(--on)}
 .d em.o{background:none;color:var(--wet);box-shadow:inset 0 0 0 1px var(--wet)}
-.wet .d.w{background:var(--wet);color:var(--on)}
-.wet .d.w i{background:var(--on);color:var(--wet)}.wet .d.w i.o{background:none;color:inherit;box-shadow:inset 0 0 0 2px var(--on)}
-.wet .d.w em{padding:0}
-.d.w[aria-pressed=true]{background:var(--tag);color:#17170f}
-.wet .d.w[aria-pressed=true] em{background:none;color:inherit}
-.wet .d.w[aria-pressed=true] i:not(.o){background:#17170f;color:#fff}
-.wet .d.w[aria-pressed=true] i.o{box-shadow:inset 0 0 0 2px #17170f}
 .wet{--c:var(--wet)}.zab{--c:var(--zab)}
 .day{margin:0 0 18px}
 .day>.row{border-bottom:2px solid var(--ink);padding-bottom:6px}
-.day h2{font-size:23px}.day h2::first-letter{text-transform:uppercase}
+.day h2{font-size:23px}.day:not(.hor)>.row h2{flex:1 1 100%}.day h2::first-letter{text-transform:uppercase}
 .day.late h2,.day h3.late{color:var(--zab)}
 .day h3{font-size:19px;padding-top:14px}.day h3::first-letter{text-transform:uppercase}
 .it p small.err{color:var(--zab)}
@@ -141,10 +137,10 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600}
 <div id="w"></div>
 </main>
 <nav role="tablist" aria-label="Widok">
-<button role="tab" data-tab="wet"><b id="nw">0</b>Weterynarz</button>
-<button role="tab" data-tab="zab"><b id="nz">0</b>Zabiegi</button>
+<button role="tab" data-tab="kal"><b id="nw">0</b>Kalendarz</button>
 <button role="tab" data-tab="krowy"><b id="nk">0</b>Krowy</button>
 <button role="tab" data-tab="jal"><b id="nj">0</b>Jałówki</button>
+<button role="tab" data-tab="hist"><b><svg class="ik" style="margin:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 3.500v5h5M12 8v4.500l3 1.800"/></svg></b>Historia</button>
 </nav>
 <div id="toast" role="status" hidden><span></span><button data-a="cofnij">Cofnij</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button class="btn" data-a="zamknij">Zamknij</button></div><div class="db" id="dbody"></div></dialog>
@@ -184,10 +180,10 @@ const PRACE=['Zbadać chorą sztukę','USG na cielność','Szczepienie','Odrobac
 const CHOROBY=['Zapalenie wymienia','Zapalenie macicy','Zatrzymanie łożyska','Ketoza','Zaleganie poporodowe','Kulawizna','Biegunka','Zapalenie płuc','Przemieszczenie trawieńca'];
 const BUHAJE=['ESQUIRE','MONTEVERDI','RATAPLAN','ZUNA','FAITHFUL','RANKING','RAITON','BENNIE','VIVIFY','YESTA','PATTERN','MOUNTFUJI'];
 let db=null,fdb=null,auth=null,sztuki=[],dziennik=[],zadania=[],ready={},pend={},bladBazy='';
-let tab='wet',mies=today().slice(0,7),sel='',q='',filtr='krowa',stan='',A=new Map(),dlg=null;
+let tab='kal',mies=today().slice(0,7),sel='',q='',filtr='krowa',stan='',A=new Map(),dlg=null;
 /* zakładki ze spisem i ich filtry; spr i kar liczą się tylko w obrębie zakładki */
 const GRUPY={krowy:['krowa','zas','spr','kar'],jal:['jalowka','byczek','spr','kar']},GN={krowa:'Krowy',zas:'Zasuszone',jalowka:'Jałówki',byczek:'Byczki',spr:'Na sprzedaż',kar:'Karencja'};
-try{tab=localStorage.getItem('mo-tab')||'wet'}catch(e){}
+try{const t=localStorage.getItem('mo-tab');if(['krowy','jal','hist'].includes(t))tab=t}catch(e){}
 if(GRUPY[tab])filtr=GRUPY[tab][0];
 
 /* ---------- dane: Firestore, z kopią na telefonie ---------- */
@@ -254,19 +250,34 @@ function probaKoniec(){przelacz();proba=null;try{localStorage.removeItem(PK)}cat
 let ops=[],toastT=0,ost=null;
 const wyslij=p=>p.catch(e=>{toast(e?.code==='permission-denied'?'Baza odrzuciła zapis: brak uprawnień.':'Nie zapisano zmiany: '+(e?.code||'błąd'))});
 const doc=(c,id)=>id?db.collection(COL[c]).doc(id):db.collection(COL[c]).doc();
-async function dodaj(c,d){const r=doc(c);wyslij(r.set({...d,created:Date.now()+ops.length}));ops.push({c,id:r.id})}
-async function popraw(c,id,d){const{id:_,...prev}=LISTA(c).find(x=>x.id===id);wyslij(doc(c,id).update(d));ops.push({c,id,prev})}
-async function skasuj(c,id){const{id:_,...prev}=LISTA(c).find(x=>x.id===id);wyslij(doc(c,id).delete());ops.push({c,id,prev})}
+async function dodaj(c,d){const r=doc(c);wyslij(r.set({...d,created:Date.now()+ops.length}));ops.push({c,id:r.id,d})}
+async function popraw(c,id,d){const{id:_,...prev}=LISTA(c).find(x=>x.id===id);wyslij(doc(c,id).update(d));ops.push({c,id,prev,d})}
+async function skasuj(c,id){const{id:_,...prev}=LISTA(c).find(x=>x.id===id);wyslij(doc(c,id).delete());ops.push({c,id,prev,del:1})}
+async function wstaw(c,id,d){wyslij(doc(c,id).set(d));ops.push({c,id,d})}
 const odwroc=l=>{for(const o of[...l].reverse())wyslij(o.prev?doc(o.c,o.id).set(o.prev):doc(o.c,o.id).delete())};
-async function zapisz(txt,f){if(!db){blad('Najpierw się zaloguj.');return false}
- ops=[];try{await f();ost=ops;toast(txt,true);return true}catch(e){odwroc(ops);blad('Nie zapisano. Spróbuj jeszcze raz.');return false}}
+/* każdy zapis zostawia w dzienniku wpis „Zmiana”: opis i kroki (JSON) potrzebne do cofnięcia z zakładki Historia.
+   krok: {c,id,t:'+'} dodany, {t:'-',p} usunięty (p = cały dokument), {t:'~',p,n} zmienione pola przed i po; brak pola = "" */
+const ZM='Zmiana';
+const POLA={n:'nazwa',stan:'rozród',krycie:'krycie',buhaj:'buhaj',wyc:'wycielenie',zas:'zasuszenie',ur:'data urodzenia',uw:'uwagi',g:'rodzaj'};
+function opisZm(l,txt){const zw=[...new Set(l.map(o=>o.c==='sztuki'?(o.d?.n||o.prev?.n):(o.d?.zwierze||o.prev?.zwierze)).filter(Boolean))],kol=[...new Set(l.map(o=>o.c==='sztuki'?o.id:o.d?.kolczyk||o.prev?.kolczyk).filter(Boolean))];
+ const jak=(o,w)=>o.del?'Usunięto: '+w:o.prev?'Zmieniono: '+w:w,D=l.filter(o=>o.c==='dziennik'),S=l.filter(o=>o.c==='sztuki'),Z=l.filter(o=>o.c==='zadania');let t;
+ if(D.length)t=D.map(o=>{const x={...o.prev,...o.d};return jak(o,x.zd+(isD(x.data)&&x.data!==today()?` ${pl(x.data)}`:'')+(x.opis?': '+x.opis:''))});
+ else if(S.length)t=S.map(o=>!o.prev?`Dodano do bazy: ${rodz(o.d)}`:'spr'in o.d?(o.d.spr?'Oznaczono na sprzedaż':'Zdjęto oznaczenie na sprzedaż'):'Poprawiono dane: '+Object.entries(o.d).map(([f,x])=>`${POLA[f]||f} ${isD(x)?pl(x):x===''?'puste':x}`).join(', '));
+ else if(Z.length>2&&!Z.some(o=>o.d?.co==='Założyć wkładkę'))t=[txt.replace(/\.$/,'')+(zw.length?': '+zw.join(', '):'')];
+ else t=Z.map(o=>{const x={...o.prev,...o.d},w=`${x.co}${zw.length>1&&x.zwierze?' '+x.zwierze:''}`,kd=isD(x.data)?', '+kiedy(x.data,x.pora):'';return o.del?`Usunięto z kalendarza: ${w}${kd}`:!o.prev?`Zaplanowano: ${w}${kd}`:o.d.done===true?`Zrobione: ${w}`:o.d.done===false?`Przywrócono: ${w}`:o.d.data&&o.d.data!==o.prev.data||'pora'in o.d&&o.d.pora!==o.prev.pora?`Przeniesiono: ${w} na ${kiedy(x.data,x.pora)}`:`Zmieniono: ${w}${kd}`});
+ const g=D.length?D[0].d||D[0].prev:null; /* przy wycieleniu zdarzenie należy do matki, nie do cielęcia */
+ return{zw:g?.zwierze||(zw.length===1?zw[0]:zw.length?`${zw.length} szt.`:''),kol:g?.kolczyk||(kol.length===1?kol[0]:''),kols:kol.join(' '),nazwy:zw.join(' '),opis:t.length>4?t.slice(0,4).join('; ')+` i jeszcze ${t.length-4}`:t.join('; ')||txt}}
+const kroki=l=>l.map(({c,id,prev,d,del})=>del?{c,id,t:'-',p:prev}:!prev?{c,id,t:'+'}:{c,id,t:'~',p:Object.fromEntries(Object.keys(d).map(f=>[f,prev[f]??''])),n:d});
+async function zapiszZm(l,txt,inne={}){if(l.length)await dodaj('dziennik',{data:today(),zd:ZM,kolczyk:'',zwierze:'',zr:ZM,...opisZm(l,txt),kroki:JSON.stringify(kroki(l)),cof:false,...inne})}
+async function zapisz(txt,f,inne){if(!db){blad('Najpierw się zaloguj.');return false}
+ ops=[];try{await f();await zapiszZm([...ops],txt,inne);ost=ops;toast(txt,true);return true}catch(e){odwroc(ops);blad('Nie zapisano. Spróbuj jeszcze raz.');return false}}
 function cofnij(){const l=ost;ost=null;if(!l)return;odwroc(l);toast('Cofnięto.')}
 function toast(t,u){const x=$('toast');x.hidden=false;x.firstElementChild.textContent=t;x.lastElementChild.hidden=!u;clearTimeout(toastT);toastT=setTimeout(()=>x.hidden=true,u?12000:4000)}
 const blad=t=>{const e=$('dbody').querySelector('.err');if($('dlg').open&&e)e.textContent=t;else toast(t)};
 /* zmiana danych sztuki i wpis do dziennika */
 const zm=async(a,set,ev)=>{if(set&&Object.keys(set).length)await popraw('sztuki',a.k,set);if(ev)await dodaj('dziennik',{...ev,kolczyk:a.k,zwierze:a.n,zr:'Aplikacja'})};
 /* nowa sztuka: id dokumentu = pełny kolczyk. kolczyk() zwraca numer albo null i pokazuje błąd */
-async function nowaSzt(id,d){wyslij(doc('sztuki',id).set({g:'krowa',n:'',stan:d.g==='byczek'?'':'Spoczynek',krycie:'',buhaj:'',ur:'',uw:'',wyc:'',zas:'',lak:'',mleko:'',lks:'',...d}));ops.push({c:'sztuki',id})}
+async function nowaSzt(id,d){wyslij(doc('sztuki',id).set({g:'krowa',n:'',stan:d.g==='byczek'?'':'Spoczynek',krycie:'',buhaj:'',ur:'',uw:'',wyc:'',zas:'',lak:'',mleko:'',lks:'',...d}));ops.push({c:'sztuki',id,d})}
 function kolczyk(t){const m=t.toUpperCase().replace(/[\s.-]/g,'').match(/^(?:PL)?(\d{12})$/);if(!m){blad('Kolczyk to PL i 12 cyfr. Sprawdź numer.');return null}const k='PL'+m[1],x=sztuki.find(y=>y.id===k);if(x){blad(`Ten kolczyk jest już w bazie: ${x.n}${x.ubyla?', sztuka ubyła':''}.`);return null}return k}
 const zad=(a,kal,typ,data,pora,co,uw)=>dodaj('zadania',{kal,typ,data,pora:pora||'',kolczyk:a?.k||'',zwierze:a?.n||'',co,uwagi:uw||'',done:false});
 
@@ -285,7 +296,7 @@ function poz(z){if(z.typ==='wizyta')return `<div class="it wet${z.done?' done':'
 const IK={
  wyc:'<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8C4 5.500 1.500 6 1 7.500 1.500 10 4 11 6.500 10.500zM17.500 8C20 5.500 22.500 6 23 7.500 22.500 10 20 11 17.500 10.500z" fill="currentColor"/><path d="M12 3C8.500 3 6.500 5 6.500 8.500c0 3 .8 5 1.200 7.500h8.600c.4-2.500 1.200-4.500 1.200-7.500C17.500 5 15.500 3 12 3z" fill="currentColor"/><ellipse cx="12" cy="17.500" rx="5.600" ry="4.300" fill="var(--bg)" stroke="currentColor" stroke-width="1.800"/><circle cx="10" cy="17.500" r="1.100" fill="currentColor"/><circle cx="14" cy="17.500" r="1.100" fill="currentColor"/><circle cx="9.300" cy="10" r="1.200" fill="var(--bg)"/><circle cx="14.700" cy="10" r="1.200" fill="var(--bg)"/></svg>',
  zas:'<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 4h19c1 6.500-1.500 11-4.500 12v4a1.700 1.700 0 0 1-3.400 0v-2.800h-3.200V20A1.700 1.700 0 0 1 7 20v-4C4 15 1.500 10.500 2.500 4z" fill="#f2a3b3" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/><path d="M2.500 21.500 21.500 2.500" style="stroke:light-dark(#b3261e,#e8281c)" stroke-width="3" stroke-linecap="round"/></svg>'};
-function apoz(o,kal){const B={usg:[['wynik','Wynik']],zas:[['zasusz','Zasuszona']],wyc:[['wyciel','Wycieliła się']],nie:[['plan','Zaplanuj']],poh:[]}[o.typ];
+function apoz(o){const kal=['usg','poh'].includes(o.typ)?'wet':'zab',B={usg:[['wynik','Wynik']],zas:[['zasusz','Zasuszona']],wyc:[['wyciel','Wycieliła się']],nie:[['plan','Zaplanuj']],poh:[]}[o.typ];
  return `<div class="it ${kal}"><button class="n" data-a="krowa" data-k="${esc(o.a.k)}"><b>${esc(o.a.n)}</b>${tg(o.a)}</button><p>${o.pora?`<span class="pr">${PORA[o.pora]}</span> · `:''}${IK[o.typ]||''}${esc(o.co)}<small>${esc(o.op)}</small></p><div class="a">${B.map(([a,t])=>`<button class="btn s" data-a="${a}" data-k="${esc(o.a.k)}">${t}</button>`).join('')}${o.typ==='usg'?naWiz(o.a,o.typ):''}</div></div>`}
 /* wizyty weterynarza. Wizyta = otwarte zadania 'wet' z tym samym dniem i porą; typ 'wizyta' to sam termin, bez sztuk */
 const wizyty=()=>zadania.filter(z=>z.kal==='wet'&&!z.done&&isD(z.data)&&z.data>=today()).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:(a.pora==='wieczor')-(b.pora==='wieczor'));
@@ -305,39 +316,62 @@ function karencje(){const l=[...A.values()].filter(a=>a.karM||a.karS).sort((a,b)
 function hormony(T,bezPlanu){const l=zadania.filter(z=>jestH(z)&&!z.done&&isD(z.data)).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:(a.pora==='wieczor')-(b.pora==='wieczor')||a.zwierze.localeCompare(b.zwierze,'pl'));
  const dni=[...new Set(l.map(z=>z.data<T?'':z.data))];
  return `<section class="day hor"><div class="row"><h2>Hormony i inseminacja</h2><button class="btn s" data-a="nowe">Dodaj</button></div>${dni.map(d=>`<h3${d?'':' class="late"'}>${d?ktory(d,T)+dzien(d):'Zaległe'}</h3>${l.filter(z=>d?z.data===d:z.data<T).map(poz).join('')}`).join('')||'<p class="no">Żadna krowa nie ma zaplanowanego hormonu ani inseminacji.</p>'}${bezPlanu.length?`<h3>Niecielne, bez planu</h3>${bezPlanu.map(o=>apoz(o,'zab')).join('')}`:''}</section>`}
-function kalendarz(kal){
- const T=today(),au=auto(kal),mine=zadania.filter(z=>z.kal===kal&&isD(z.data)&&!(z.typ==='wizyta'&&z.data<T)),[y,m]=mies.split('-').map(Number),pierw=new Date(y,m-1,1),st=(pierw.getDay()+6)%7,ile=new Date(y,m,0).getDate();
- const czeka=au.filter(o=>kal==='wet'?o.data<=T:o.typ==='nie'),plan=au.filter(o=>!czeka.includes(o));
+/* jeden kalendarz: rzeczy do zrobienia (zab), wizyty i badania weterynarza (wet) */
+function kalendarz(){
+ const T=today(),au=[...auto('wet'),...auto('zab')].sort((x,y)=>x.data<y.data?-1:x.data>y.data?1:0),mine=zadania.filter(z=>isD(z.data)&&!(z.typ==='wizyta'&&z.data<T)),[y,m]=mies.split('-').map(Number),pierw=new Date(y,m-1,1),st=(pierw.getDay()+6)%7,ile=new Date(y,m,0).getDate();
+ const nie=au.filter(o=>o.typ==='nie'),usg=au.filter(o=>o.typ==='usg'),plan=au.filter(o=>o.typ!=='nie'&&!(o.typ==='usg'&&o.data<=T));
  /* wizyty weterynarza: umówione (zadania) i przewidywane (po niepodanym hormonie) */
- const wizU=zadania.filter(z=>z.kal==='wet'&&!z.done&&isD(z.data)&&!(z.typ==='wizyta'&&z.data<T)),wizP=(kal==='wet'?au:auto('wet')).filter(o=>o.typ==='poh'),pory=l=>['rano','wieczor',''].filter(p=>l.some(z=>(z.pora||'')===p)),NP={rano:'rano',wieczor:'wieczór','':'wizyta'};
+ const wizU=mine.filter(z=>z.kal==='wet'&&!z.done),wizP=au.filter(o=>o.typ==='poh'),pory=l=>['rano','wieczor',''].filter(p=>l.some(z=>(z.pora||'')===p)),NP={rano:'rano',wieczor:'wieczór','':'wizyta'};
  let g='';for(let i=0;i<st;i++)g+='<span></span>';
- for(let i=1;i<=ile;i++){const d=mies+'-'+pad(i),wu=pory(wizU.filter(z=>z.data===d)),wp=pory(wizP.filter(z=>z.data===d)).filter(p=>!wu.includes(p)),n=mine.filter(z=>z.data===d&&!z.done&&z.typ!=='wizyta').length,P=plan.filter(z=>z.data===d),ik=['wyc','zas'].map(t=>[t,P.filter(z=>z.typ===t).length]).filter(x=>x[1]),o=P.filter(z=>!IK[z.typ]).length;
-  g+=`<button class="d${d===T?' t':''}${wu.length?' w':''}" data-a="dzien" data-d="${d}" aria-pressed="${sel===d}" aria-label="${dzien(d)}: ${n} zadań${o?`, ${o} terminów`:''}${ik.map(([t,x])=>`, ${t==='wyc'?'wycielenia':'zasuszenia'}: ${x}`).join('')}${wu.length?', umówiona wizyta weterynarza '+wu.map(p=>PORA[p]||'').join(' i '):''}${wp.length?', przewidywana wizyta weterynarza '+wp.map(p=>PORA[p]||'').join(' i '):''}">${i}<span>${n?`<i>${n}</i>`:''}${o?`<i class="o">${o}</i>`:''}${ik.map(([t,x])=>`<u>${IK[t]}${x>1?x:''}</u>`).join('')}</span>${wu.map(p=>`<em>${NP[p]}</em>`).join('')}${wp.map(p=>`<em class="o">${NP[p]}</em>`).join('')}</button>`}
- const byP=(a,b)=>(a.pora==='wieczor')-(b.pora==='wieczor')||(a.created||0)-(b.created||0);
- const blok=(d,t,cls,zs,as,ex='')=>`<section class="day ${cls||''}"><div class="row"><h2>${t}</h2>${ex}</div>${zs.filter(z=>z.typ!=='wizyta'||z.uwagi||!zs.some(x=>x.typ!=='wizyta'&&!x.done&&x.data===z.data&&(x.pora||'')===(z.pora||''))).sort(byP).map(poz).join('')}${as.map(o=>apoz(o,kal)).join('')}${zs.length||as.length?'':'<p class="no">Nic nie zaplanowano.</p>'}</section>`;
- const kop=d=>{if(kal!=='wet')return'';const l=wizU.filter(z=>z.data===d);return(l.length?`<button class="btn s" data-a="przenies" data-d="${d}">Przenieś wizytę</button><button class="btn s" data-a="odwolaj" data-d="${d}">Odwołaj wizytę</button>${d>=T?`<button class="btn s" data-a="wizyta" data-d="${d}">Dopisz</button>`:''}`:d>=T?`<button class="btn p" data-a="wizyta" data-d="${d}">Umów wizytę</button>`:'')+(l.some(z=>z.typ!=='wizyta')?`<button class="btn s" data-a="kopiuj" data-d="${d}">Kopiuj listę</button>`:'')};
- let h='';const wid=kal==='zab'&&!sel?mine.filter(z=>!jestH(z)):mine;
- if(sel)h=blok(sel,dzien(sel),'',mine.filter(z=>z.data===sel),plan.filter(o=>o.data===sel),kop(sel)+`<button class="btn s" data-a="dzien" data-d="${sel}">Wszystkie dni</button>`);
- else{const late=wid.filter(z=>!z.done&&z.data<T),lp=plan.filter(o=>o.data<T);
-  if(late.length||lp.length)h+=blok('','Zaległe','late',late,lp);
-  if(kal==='wet'&&czeka.length)h+=blok('','Czekają na weterynarza','',[],czeka);
-  const dni=[...new Set([...wid.filter(z=>!z.done&&z.data>=T).map(z=>z.data),...plan.filter(o=>o.data>=T&&o.data<=add(T,30)).map(o=>o.data)])].sort();
-  h+=dni.map(d=>blok(d,ktory(d,T)+dzien(d),'',wid.filter(z=>!z.done&&z.data===d),plan.filter(o=>o.data===d),wid.some(z=>!z.done&&z.data===d)?kop(d):'')).join('')||`<p class="no">${kal==='wet'?'Brak zadań':'Brak innych zabiegów'} na najbliższe 30 dni.</p>`}
- const guz=`<div class="row">${kal==='wet'?'<button class="btn p" data-a="wizyta">Umów wizytę</button>':''}<button class="btn ${kal==='wet'?'':'p'}" data-a="nowe">Dodaj zadanie</button></div>`;
- return `${kal==='wet'?guz:''}<div class="cal ${kal}"><div class="hd"><button class="btn s" data-a="mies" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><h2>${pierw.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})}</h2><button class="btn s" data-a="mies" data-n="1" aria-label="Następny miesiąc">›</button></div><div class="gr">${['pn','wt','śr','cz','pt','so','nd'].map(x=>`<small>${x}</small>`).join('')}${g}</div><p class="hint" style="margin-top:6px">${kal==='wet'?'Niebieski dzień: umówiona wizyta, rano albo wieczorem. Napis w ramce: wizyta po hormonie, który jeszcze nie był podany. Liczba w pełnym kółku: ile zadań. Puste kółko: ile sztuk można zbadać od tego dnia. Stuknij dzień, żeby umówić albo przenieść wizytę.':`Kółko z liczbą: rzeczy do zrobienia, np. podanie hormonu. ${IK.wyc} planowane wycielenie. ${IK.zas} planowane zasuszenie. Niebieski napis: wizyta weterynarza, w ramce przewidywana.`}</p></div>${kal==='zab'?`<div style="margin-bottom:14px">${guz}</div>`:''}${kal==='zab'&&!sel?karencje()+hormony(T,czeka):''}${h}`}
+ for(let i=1;i<=ile;i++){const d=mies+'-'+pad(i),wu=pory(wizU.filter(z=>z.data===d)),wp=pory(wizP.filter(z=>z.data===d)).filter(p=>!wu.includes(p)),n=mine.filter(z=>z.data===d&&!z.done&&z.kal==='zab').length,P=plan.filter(z=>z.data===d),ik=['wyc','zas'].map(t=>[t,P.filter(z=>z.typ===t).length]).filter(x=>x[1]),o=P.filter(z=>z.typ==='usg').length;
+  g+=`<button class="d${d===T?' t':''}" data-a="dzien" data-d="${d}" aria-pressed="${sel===d}" aria-label="${dzien(d)}: ${n} zadań${o?`, ${o} sztuk do USG od tego dnia`:''}${ik.map(([t,x])=>`, ${t==='wyc'?'wycielenia':'zasuszenia'}: ${x}`).join('')}${wu.length?', umówiona wizyta weterynarza '+wu.map(p=>PORA[p]||'').join(' i '):''}${wp.length?', przewidywana wizyta weterynarza '+wp.map(p=>PORA[p]||'').join(' i '):''}">${i}<span>${n?`<i>${n}</i>`:''}${o?`<i class="o" style="--c:var(--wet)">${o}</i>`:''}${ik.map(([t,x])=>`<u>${IK[t]}${x>1?x:''}</u>`).join('')}</span>${wu.map(p=>`<em>${NP[p]}</em>`).join('')}${wp.map(p=>`<em class="o">${NP[p]}</em>`).join('')}</button>`}
+ const byP=(a,b)=>(a.kal==='zab')-(b.kal==='zab')||(a.pora==='wieczor')-(b.pora==='wieczor')||(a.created||0)-(b.created||0);
+ const blok=(t,cls,zs,as,ex='')=>`<section class="day ${cls||''}"><div class="row"><h2>${t}</h2>${ex}</div>${zs.filter(z=>z.typ!=='wizyta'||z.uwagi||!zs.some(x=>x.kal==='wet'&&x.typ!=='wizyta'&&!x.done&&x.data===z.data&&(x.pora||'')===(z.pora||''))).sort(byP).map(poz).join('')}${as.map(o=>apoz(o)).join('')}${zs.length||as.length?'':'<p class="no">Nic nie zaplanowano.</p>'}</section>`;
+ const kop=d=>{const l=wizU.filter(z=>z.data===d);return(l.length?`<button class="btn s" data-a="przenies" data-d="${d}">Przenieś wizytę</button><button class="btn s" data-a="odwolaj" data-d="${d}">Odwołaj wizytę</button>${d>=T?`<button class="btn s" data-a="wizyta" data-d="${d}">Dopisz</button>`:''}`:d>=T?`<button class="btn p" data-a="wizyta" data-d="${d}">Umów wizytę</button>`:'')+(l.some(z=>z.typ!=='wizyta')?`<button class="btn s" data-a="kopiuj" data-d="${d}">Kopiuj listę</button>`:'')};
+ let h='';
+ if(sel)h=blok(dzien(sel),'',mine.filter(z=>z.data===sel),plan.filter(o=>o.data===sel),kop(sel)+`<button class="btn s" data-a="dzien" data-d="${sel}">Wszystkie dni</button>`);
+ else{const wid=mine.filter(z=>!z.done&&!jestH(z)),pl30=plan.filter(o=>o.typ!=='usg'),late=wid.filter(z=>z.data<T),lp=pl30.filter(o=>o.data<T),U=usg.filter(o=>o.data<=T),U30=usg.filter(o=>o.data>T&&o.data<=add(T,30));
+  h=karencje()+hormony(T,nie);
+  if(late.length||lp.length)h+=blok('Zaległe','late',late,lp);
+  const dni=[...new Set([...wid.filter(z=>z.data>=T).map(z=>z.data),...pl30.filter(o=>o.data>=T&&o.data<=add(T,30)).map(o=>o.data)])].sort();
+  h+=dni.map(d=>blok(ktory(d,T)+dzien(d),'',wid.filter(z=>z.data===d),pl30.filter(o=>o.data===d),wizU.some(z=>z.data===d)?kop(d):'')).join('')||'<p class="no">Brak innych zadań na najbliższe 30 dni.</p>';
+  if(U.length||U30.length)h+=`<section class="day"><div class="row"><h2>USG na cielność</h2></div>${U.length?`<h3>Można badać już teraz (${U.length})</h3>${U.map(o=>apoz(o)).join('')}`:''}${U30.length?`<details><summary>Do badania w ciągu 30 dni (${U30.length})</summary>${U30.map(o=>apoz({...o,op:`od ${pl(o.data)}, ${o.op}`})).join('')}</details>`:''}</section>`}
+ return `<div class="cal zab"><div class="hd"><button class="btn s" data-a="mies" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><h2>${pierw.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})}</h2><button class="btn s" data-a="mies" data-n="1" aria-label="Następny miesiąc">›</button></div><div class="gr">${['pn','wt','śr','cz','pt','so','nd'].map(x=>`<small>${x}</small>`).join('')}${g}</div><details class="hint" style="margin-top:6px"><summary>Co znaczą znaczki</summary><p style="padding:4px 0"><i class="leg">2</i> rzeczy do zrobienia, np. podanie hormonu<br>${IK.wyc} planowane wycielenie<br>${IK.zas} planowane zasuszenie<br><em class="leg">rano</em> umówiona wizyta weterynarza<br><em class="leg o">rano</em> wizyta po hormonie, który trzeba dopiero podać<br><i class="leg o">2</i> tyle sztuk można zbadać na cielność od tego dnia</p></details></div><div class="row" style="margin-bottom:14px"><button class="btn p" data-a="wizyta">Umów wizytę</button><button class="btn" data-a="nowe">Dodaj zadanie</button></div>${h}`}
 const wiek=a=>{if(!isD(a.ur)||a.g==='krowa')return'';const[y,m,d]=a.ur.split('-').map(Number),[Y,M,D]=today().split('-').map(Number),n=(Y-y)*12+M-m-(D<d?1:0);return n<1?'poniżej miesiąca':n+' mies.'};
 const opis=a=>a.g==='byczek'?[a.ur?`urodzony ${pl(a.ur)}`:'bez daty urodzenia',wiek(a)].filter(Boolean).join(' · '):[a.stan||'bez statusu',a.g==='jalowka'?wiek(a):'',a.zas?`zasuszona ${pl(a.zas)}`:'',a.termin?`wycielenie ${pl(a.termin)}`:a.krycie?`kryta ${pl(a.krycie)} ${a.buhaj}`:a.wyc?`wycielona ${pl(a.wyc)}`:''].filter(Boolean).join(' · ');
 function lista(){const s=q.trim().toUpperCase();
  return[...A.values()].filter(a=>wGr(a,filtr)&&(!stan||a.stan===stan)||s).filter(a=>!s||a.n.toUpperCase().includes(s)||/^\d+$/.test(s)&&a.k.includes(s)).sort((a,b)=>a.n.localeCompare(b.n,'pl')).map(a=>`<button class="cow" data-a="krowa" data-k="${esc(a.k)}"><b>${esc(a.n)}</b><span class="tg">${tg(a)}</span><span>${esc(opis(a))}</span></button>`).join('')||`<p class="no">${s?'Nie ma takiej sztuki.':filtr==='byczek'?'Nie ma jeszcze żadnego byczka. Dodaj go przyciskiem wyżej albo wpisz jego kolczyk przy wycieleniu.':filtr==='spr'?'Żadna sztuka nie jest oznaczona na sprzedaż. Oznaczysz ją na jej karcie.':'Brak sztuk.'}</p>`}
 function widokKrow(){const n=g=>[...A.values()].filter(a=>wGr(a,g)).length,l=[...A.values()].filter(a=>wGr(a,filtr));
  return `<input id="szukaj" type="search" placeholder="Nazwa albo numer kolczyka" aria-label="Szukaj" autocomplete="off" value="${esc(q)}"><div class="chips">${GRUPY[tab].filter(g=>g!=='kar'||n(g)||filtr===g).map(g=>`<button data-a="gr" data-g="${g}" aria-pressed="${filtr===g}">${GN[g]} ${n(g)}</button>`).join('')}</div>${filtr==='byczek'?'':`<label>Rozród<select id="fst"><option value="">Wszystkie</option>${STANY.map(s=>[s,l.filter(a=>a.stan===s).length]).filter(x=>x[1]).map(([s,c])=>`<option value="${s}"${s===stan?' selected':''}>${s} (${c})</option>`).join('')}</select></label>`}<div class="row" style="margin-top:10px"><button class="btn" data-a="sztuka">Dodaj ${tab==='jal'?'jałówkę albo byczka':'krowę'}</button></div><div id="lista">${lista()}</div>`}
+/* ---------- historia i cofanie ---------- */
+let hq='',hile=60;
+const jestZ=x=>x.zd===ZM&&!!x.kroki,krZ=x=>JSON.parse(x.kroki);
+const kolej=x=>x.created>1e12?x.created:(isD(x.data)?parse(x.data).getTime():0)+(x.created||0);
+/* wpisy sprzed tej funkcji nie mają kroków; pokazujemy je osobno, jeśli nie należą do żadnej zmiany */
+function historia(){const w=new Set();for(const x of dziennik)if(jestZ(x))for(const o of krZ(x))if(o.c==='dziennik')w.add(o.id);
+ return dziennik.filter(x=>jestZ(x)||!w.has(x.id)).sort((a,b)=>kolej(b)-kolej(a))}
+/* cofa = wpis o cofnięciu (cel = co cofnięto), prz = wpis o przywróceniu; po przywróceniu znowu cofa się pierwotne zdarzenie */
+/* nowsze zmiany, które ruszały te same pola: trzeba je cofnąć razem, od najnowszej */
+function lancuch(x){const cz=id=>dziennik.find(y=>y.id===id)?.created||0,N=dziennik.filter(y=>jestZ(y)&&!y.cof&&!y.prz&&y.created>x.created&&!(y.cofa&&(!x.cofa||(y.cel||[]).every(i=>cz(i)>x.created)))).sort((a,b)=>a.created-b.created),L=[[x,krZ(x)]];
+ const styk=(a,b)=>a.c===b.c&&a.id===b.id&&(a.t!=='~'||b.t!=='~'||Object.keys(a.n).some(f=>f in b.n));
+ for(const y of N){const k=krZ(y);if(L.some(([,l])=>l.some(a=>k.some(b=>styk(a,b)))))L.push([y,k])}return L}
+/* wynik cofnięcia liczony na kopii, bo zapisy do bazy nie wracają od razu. pom = pola zmienione później poza historią */
+function cofnieciePlan(L){const S=new Map(),kl=o=>o.c+'/'+o.id,E=k=>S.get(k),wez=o=>{if(!S.has(kl(o))){const d=LISTA(o.c).find(y=>y.id===o.id);let t=null;if(d){const{id:_,...r}=d;t=r}S.set(kl(o),{c:o.c,id:o.id,byl:t,ma:t&&{...t}})}return E(kl(o))};let pom=0;
+ for(const[,k]of[...L].reverse())for(const o of[...k].reverse()){const e=wez(o);if(o.t==='+')e.ma=null;else if(o.t==='-'){if(!e.ma)e.ma={...o.p}}else if(!e.ma)pom++;else for(const f in o.n){if((e.ma[f]??'')===o.n[f])e.ma[f]=o.p[f];else pom++}}
+ return{S:[...S.values()],pom}}
+function listaH(){const s=hq.trim().toUpperCase(),W=historia().filter(x=>!s||(x.nazwy||x.zwierze||'').toUpperCase().includes(s)||/^\d+$/.test(s)&&(x.kols||x.kolczyk||'').includes(s)||(x.zd+' '+x.opis).toUpperCase().includes(s)),l=W.slice(0,hile);let dz='';
+ return l.map(x=>{const z=jestZ(x),d=x.created>1e12?ymd(new Date(x.created)):x.data,k=z?x.kol:x.kolczyk,a=A.get(k),n=z?x.zw:x.zwierze,g=d!==dz?`${dz?'</section>':''}<section class="day"><div class="row"><h2>${isD(d)?ktory(d,today())+dzien(d)+(d.slice(0,4)!==today().slice(0,4)?' '+d.slice(0,4):''):'Bez daty'}</h2></div>`:'';dz=d;
+  const nag=a?`<button class="n" data-a="krowa" data-k="${esc(k)}"><b>${esc(a.n)}</b>${tg(a)}</button>`:`<div class="n"><b>${esc(n||(x.zd===BN?BN:'Kalendarz'))}</b></div>`;
+  return g+`<div class="it zab${x.cof?' cf':''}">${nag}<p><span>${esc(z?x.opis:x.zd+(x.opis?': '+x.opis:''))}</span><small>${x.created>1e12?'zapisano '+new Date(x.created).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):'z arkusza'}${x.cof?', cofnięte':''}</small></p><div class="a">${x.cof||x.prz?'':`<button class="btn s" data-a="${z?'cofz':'usunw'}" data-id="${esc(x.id)}">${x.cofa?'Przywróć':'Cofnij'}</button>`}</div></div>`}).join('')+(dz?'</section>':'')+(W.length>l.length?`<button class="btn" data-a="wiecej">Pokaż starsze</button>`:'')||'<p class="no">Nie ma takich zdarzeń.</p>'}
+const widokHist=()=>`<input id="hsz" type="search" placeholder="Krowa, numer albo zdarzenie" aria-label="Szukaj w historii" autocomplete="off" value="${esc(hq)}"><div id="hl" style="margin-top:12px">${listaH()}</div>`;
 function render(){zloz();stanUI();const T=today();
  $('dzis').textContent=dzien(T);
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
- for(const[i,k]of[['nw','wet'],['nz','zab']])$(i).textContent=zadania.filter(z=>z.kal===k&&!z.done&&z.data<=T&&z.typ!=='wizyta').length+auto(k).filter(o=>o.data<=T).length;
+ $('nw').textContent=zadania.filter(z=>!z.done&&z.data<=T&&z.typ!=='wizyta').length+[...auto('wet'),...auto('zab')].filter(o=>o.data<=T).length;
  $('nk').textContent=[...A.values()].filter(a=>a.g==='krowa').length;$('nj').textContent=[...A.values()].filter(a=>a.g!=='krowa').length;
- if(GRUPY[tab]&&$('szukaj')&&document.activeElement===$('szukaj'))$('lista').innerHTML=lista();
- else $('w').innerHTML=!db?logowanie():!ready.sztuki?'':!sztuki.length?pusto():GRUPY[tab]?widokKrow():kalendarz(tab);
+ if(tab==='hist'&&$('hsz')&&document.activeElement===$('hsz'))$('hl').innerHTML=listaH();
+ else if(GRUPY[tab]&&$('szukaj')&&document.activeElement===$('szukaj'))$('lista').innerHTML=lista();
+ else $('w').innerHTML=!db?logowanie():!ready.sztuki?'':!sztuki.length?pusto():GRUPY[tab]?widokKrow():tab==='hist'?widokHist():kalendarz();
  $('sztuki').innerHTML=[...A.values()].map(a=>`<option value="${esc(lab(a))}" label="${esc(lab(a))}, ${rodz(a)}">`).join('');
  $('prace').innerHTML=PRACE.map(x=>`<option value="${x}">`).join('');$('buhaje').innerHTML=[...new Set([...BUHAJE,...[...A.values()].map(a=>a.buhaj).filter(Boolean)])].map(b=>`<option value="${esc(b)}">`).join('')}
 
@@ -419,7 +453,7 @@ const OKNA={
    const n=v('f-n').toUpperCase()||nr(k);return zapisz(`${n}: dodano do bazy.`,()=>nowaSzt(k,{g,n,ur:v('f-ur'),uw:v('f-u'),matka:m?.k||''}))}]},
  popraw({k}){const a=A.get(k),kr=a.g==='krowa',by=a.g==='byczek';return[`Popraw: ${a.n}`,`<form>${inp('e-n','Nazwa','text',a.n,'required maxlength="30"')}${inp('e-ur','Data urodzenia','date',a.ur)}${by?'':`<label>Rozród<select id="e-stan">${STANY.map(s=>`<option${s===a.stan?' selected':''}>${s}</option>`).join('')}</select></label><div class="two">${inp('e-krycie','Ostatnie krycie','date',a.krycie)}${inp('e-buhaj','Buhaj','text',a.buhaj,'list="buhaje" autocomplete="off"')}</div>`}${kr?`<div class="two">${inp('e-wyc','Ostatnie wycielenie','date',a.wyc)}${inp('e-zas','Zasuszona dnia','date',a.zas)}</div>`:''}<label>Uwagi<textarea id="e-uw">${esc(a.uw)}</textarea></label>${zapB()}</form>`,async()=>{const s={};for(const f of['n','ur',...(by?[]:['stan','krycie','buhaj']),...(kr?['wyc','zas']:[]),'uw']){let x=v('e-'+f);if(f==='n'||f==='buhaj')x=x.toUpperCase();if(x!==String(a[f]))s[f]=x}
    if(!Object.keys(s).length){blad('Nic nie zmieniono.');return false}return zapisz(`${a.n}: dane poprawione.`,()=>zm(a,s))}]},
- nowe(){return['Nowe zadanie',`<form>${rad('kal','Kalendarz',[['wet','Weterynarz'],['zab','Zabiegi']],tab==='wet'?'wet':'zab')}${inp('f-k','Zwierzę (nazwa lub numer)','text','','list="sztuki" autocomplete="off"')}<label>Rodzaj<select id="f-t"></select></label>${inp('f-c','Co zrobić','text','','required')}<div class="st">${inp('f-d','Dzień','date',sel||today(),'required')}${pora('p')}</div><label>Uwagi<textarea id="f-u"></textarea></label>${zapB()}</form>`,async()=>{const a=znajdz(v('f-k'));if(a===undefined){blad('Nie ma takiej sztuki w bazie.');return false}if(a==='wiele'){blad('Pasuje kilka sztuk. Wybierz z listy.');return false}
+ nowe(){return['Nowe zadanie',`<form>${rad('kal','Kto to zrobi',[['zab','My'],['wet','Weterynarz']],'zab')}${inp('f-k','Zwierzę (nazwa lub numer)','text','','list="sztuki" autocomplete="off"')}<label>Rodzaj<select id="f-t"></select></label>${inp('f-c','Co zrobić','text','','required')}<div class="st">${inp('f-d','Dzień','date',sel||today(),'required')}${pora('p')}</div><label>Uwagi<textarea id="f-u"></textarea></label>${zapB()}</form>`,async()=>{const a=znajdz(v('f-k'));if(a===undefined){blad('Nie ma takiej sztuki w bazie.');return false}if(a==='wiele'){blad('Pasuje kilka sztuk. Wybierz z listy.');return false}
    if(v('f-t')==='usg'&&(!a||a.g==='byczek')){blad('Podaj krowę albo jałówkę.');return false}return zapisz('Zadanie dodane.',()=>zad(a,r('kal'),v('f-t').replace(/^kontrola\d$/,'kontrola'),v('f-d'),r('p'),v('f-c'),v('f-u')))}]},
  edzad({id}){const z=zadania.find(x=>x.id===id);return[z.zwierze||z.co,`<form>${inp('f-c','Co zrobić','text',z.co,'required')}<div class="st">${inp('f-d','Dzień','date',z.data,'required')}${pora('p',z.pora)}</div><label>Uwagi<textarea id="f-u">${esc(z.uwagi)}</textarea></label>${zapB()}</form><button class="btn s" data-a="usun" data-id="${esc(id)}">Usuń zadanie</button>`,()=>zapisz('Zadanie zmienione.',()=>popraw('zadania',id,{co:v('f-c'),data:v('f-d'),pora:r('p'),uwagi:v('f-u')}))]},
  wizyta({d}){const T=today(),dz=d||sel,jw=wizyty().filter(z=>z.data===dz),pp=jw.length?jw[0].pora||'':'rano';return[jw.length?'Dopisz do wizyty':'Umów wizytę weterynarza',`<form><div class="st">${inp('f-d','Dzień','date',dz>=T?dz:T,'required')}${pora('p',pp)}</div><fieldset><legend>Co ma zrobić weterynarz</legend><div id="wr" class="st">${wrow(0)}</div><button type="button" class="btn s" data-a="wiersz" style="margin-top:10px">Dodaj kolejną rzecz</button></fieldset><fieldset><legend>Czekają na USG</legend><div id="wl"></div></fieldset><p class="hint">Możesz niczego nie wpisywać i umówić sam termin.</p>${zapB(jw.length?'Dopisz':'Umów wizytę')}</form>`,async()=>{const ks=[...document.querySelectorAll('#wl input:checked')].map(x=>x.value),L=auto('wet').filter(o=>o.typ!=='poh'&&ks.includes(o.a.k)),W=[];
@@ -431,11 +465,16 @@ const OKNA={
   return['Przenieś wizytę',`<form><p class="hint">Teraz: ${dzien(d)} ${ps.map(p=>PORA[p]).filter(Boolean).join(' i ')}</p><div class="st">${inp('f-d','Nowy dzień','date',d,'required')}${pora('p',ps.length===1?ps[0]:'rano')}</div><fieldset><legend>Co przenieść</legend>${lWiz(l)}</fieldset><p class="hint" style="color:var(--zab);font-weight:600" id="po"></p>${zapB('Przenieś')}</form>`,async()=>{const Z=zazn(l),nd=v('f-d'),np=r('p');
    if(!Z.length){blad('Zaznacz, co przenieść.');return false}if(nd<today()){blad('Ten dzień już minął.');return false}if(Z.every(z=>z.data===nd&&(z.pora||'')===np)){blad('Wybierz inny dzień albo porę.');return false}
    return zapisz(`Wizyta przeniesiona na: ${kiedy(nd,np)}.`,async()=>{for(const z of Z){if(z.typ==='wizyta'&&zadania.some(x=>x.id!==z.id&&x.typ==='wizyta'&&!x.done&&x.data===nd&&x.pora===np))await skasuj('zadania',z.id);else await popraw('zadania',z.id,{data:nd,pora:np})}})}]},
+ cofz({id}){const x=dziennik.find(y=>y.id===id);if(!x||x.cof)return;const L=lancuch(x),{S,pom}=cofnieciePlan(L),N=L.slice(1).map(([y])=>y).reverse(),op=y=>`<li><b>${esc(y.zw||'Kalendarz')}</b> ${esc(y.opis)}</li>`;
+  return[x.cofa?'Przywrócić?':'Cofnąć zdarzenie?',`<ul class="hi">${op(x)}</ul>${N.length?`<h3>Razem z tym cofną się nowsze</h3><p class="hint">Zmieniły te same dane, więc nie mogą zostać bez tego zdarzenia.</p><ul class="hi">${N.map(op).join('')}</ul>`:''}${pom?'<p class="err">Część tych danych zmieniono później w inny sposób. Tej części nie ruszę, sprawdź potem kartę zwierzęcia.</p>':''}<form><p class="hint">Cofnięcie też trafi do historii i będzie można je odwrócić.</p>${zapB(x.cofa?'Przywróć':N.length?`Cofnij wszystkie (${L.length})`:'Cofnij')}</form>`,()=>zapisz(x.cofa?'Przywrócono.':'Cofnięto.',async()=>{
+   for(const e of S){if(!e.ma){if(e.byl)await skasuj(e.c,e.id)}else if(!e.byl)await wstaw(e.c,e.id,e.ma);else{const d={};for(const f in e.ma)if(e.ma[f]!==e.byl[f])d[f]=e.ma[f];if(Object.keys(d).length)await popraw(e.c,e.id,d)}}
+   for(const[y]of L)if(!S.some(e=>e.c==='dziennik'&&e.id===y.id))await popraw('dziennik',y.id,{cof:true})},{cofa:!x.cofa,prz:!!x.cofa,cel:L.map(([y])=>y.id),zw:x.zw,kol:x.kol,kols:x.kols,nazwy:x.nazwy,opis:x.cofa?x.opis.replace(/^Cofnięto: /,'Przywrócono: '):'Cofnięto: '+x.opis+(N.length?` (i nowsze: ${N.length})`:'')})]},
+ usunw({id}){const x=dziennik.find(y=>y.id===id),a=A.get(x?.kolczyk),dane=a&&['Pokrycie','Badanie cielności','Zasuszenie','Wycielenie','Poronienie','USG po hormonie'].includes(x.zd);if(!x)return;
+  return['Cofnąć zdarzenie?',`<ul class="hi"><li><b>${esc(x.zwierze||BN)}</b> ${pl(x.data)} ${esc(x.zd)}${x.opis?': '+esc(x.opis):''}</li></ul><p>${dane?'To zdarzenie zapisano, zanim powstała historia, więc aplikacja nie wie, co było przedtem. Usunę wpis i od razu otworzę dane zwierzęcia, żebyś poprawił status i daty.':'Usunę ten wpis z historii.'}</p><form>${zapB('Usuń wpis')}</form>`,async()=>{const ok=await zapisz('Wpis usunięty.',()=>skasuj('dziennik',id));if(ok&&dane)setTimeout(()=>otworz('popraw',{k:a.k}));return ok}]},
  odwolaj({d}){const l=wizyty0(d);return['Odwołaj wizytę',`<form><p class="hint">${dzien(d)}</p><fieldset><legend>Co usunąć</legend>${lWiz(l)}</fieldset><p class="hint">Sztuki do USG na cielność wrócą na listę oczekujących. Reszta zaznaczonych rzeczy zniknie z kalendarza. Jeśli chcesz je zachować, użyj „Przenieś wizytę”.</p>${zapB('Odwołaj wizytę')}</form>`,async()=>{const Z=zazn(l);if(!Z.length){blad('Zaznacz, co usunąć.');return false}
    return zapisz(Z.length===l.length?`Wizyta odwołana: ${dzien(d)}.`:`Usunięto z wizyty: ${Z.length}.`,async()=>{for(const z of Z)await skasuj('zadania',z.id)})}]},
  menu(){if(!db)return['Menu','<p>Najpierw się zaloguj.</p>'];if(proba)return['Menu','<div class="row"><button class="btn" data-a="bank">Bank nasienia</button></div><p>Pracujesz na kopii danych. Wszystko, co tu wpiszesz, zniknie po zakończeniu próby, a prawdziwa baza się nie zmieni.</p><div class="row"><button class="btn p" data-a="probaKoniec">Zakończ próbę</button></div>'];
-  const L=[...dziennik].filter(x=>x.zr==='Aplikacja').sort((a,b)=>b.created-a.created).slice(0,30);
-  return['Menu',`<h3>Próby</h3><p>Tryb próbny działa na kopii danych. Możesz wpisywać, co chcesz, i przesuwać dzień.</p><div class="row"><button class="btn p" data-a="probaStart">Włącz tryb próbny</button></div><h3>Bank nasienia</h3><div class="row"><button class="btn" data-a="bank">Pokaż bank nasienia</button></div><h3>Dane</h3><div class="row"><button class="btn" data-a="kopia">Kopia danych</button><button class="btn" data-a="wczytaj">Wczytaj dane z pliku</button><button class="btn s" data-a="wyloguj">Wyloguj</button></div><p class="hint">Zalogowano: ${esc(auth?.currentUser?.email)}</p><h3>Ostatnie wpisy z aplikacji</h3><ul class="hi">${L.map(x=>`<li><b>${esc(x.zwierze)}</b> ${pl(x.data)} ${esc(x.zd)} ${esc(x.opis)}</li>`).join('')||'<li>Brak wpisów.</li>'}</ul>`]}
+  return['Menu',`<h3>Próby</h3><p>Tryb próbny działa na kopii danych. Możesz wpisywać, co chcesz, i przesuwać dzień.</p><div class="row"><button class="btn p" data-a="probaStart">Włącz tryb próbny</button></div><h3>Bank nasienia</h3><div class="row"><button class="btn" data-a="bank">Pokaż bank nasienia</button></div><h3>Dane</h3><div class="row"><button class="btn" data-a="kopia">Kopia danych</button><button class="btn" data-a="wczytaj">Wczytaj dane z pliku</button><button class="btn s" data-a="wyloguj">Wyloguj</button></div><p class="hint">Zalogowano: ${esc(auth?.currentUser?.email)}</p>`]}
 };
 const wrow=i=>`<div data-w="${i}" class="st" style="gap:8px;${i?'border-top:1px solid var(--line);padding-top:12px':''}">${inp('wt-'+i,'Co zrobić','text','','list="prace" autocomplete="off" placeholder="np. zbadać wymię"')}${inp('wk-'+i,'Zwierzę (może zostać puste)','text','','list="sztuki" autocomplete="off" placeholder="nazwa lub numer"')}</div>`;
 const lWiz=l=>l.map(z=>`<label class="c"><input type="checkbox" name="pz" value="${esc(z.id)}" checked><span><b>${esc(z.typ==='wizyta'?'Termin wizyty':A.has(z.kolczyk)?lab(A.get(z.kolczyk)):z.zwierze||'Ogólne')}</b> ${rz(A.get(z.kolczyk))} ${z.typ==='wizyta'?'':esc(z.co)}${z.pora?', '+PORA[z.pora]:''}</span></label>`).join('');
@@ -474,10 +513,10 @@ $('dlg').addEventListener('input',e=>{if(e.target.id==='sz')$('szl').innerHTML=s
 $('dlg').addEventListener('focusin',e=>{if(e.target.id==='f-kto')e.target.select()}); /* od razu można wpisać kogoś innego */
 $('dlg').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('.btn.p');b.disabled=true;const ok=await akcja?.();b.disabled=false;if(ok)zamknij()});
 
-document.addEventListener('input',e=>{if(e.target.id==='szukaj'){q=e.target.value;$('lista').innerHTML=lista()}});
+document.addEventListener('input',e=>{if(e.target.id==='hsz'){hq=e.target.value;hile=60;$('hl').innerHTML=listaH()}if(e.target.id==='szukaj'){q=e.target.value;$('lista').innerHTML=lista()}});
 document.addEventListener('change',e=>{if(e.target.id==='fst'){stan=e.target.value;$('lista').innerHTML=lista()}});
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;sel='';if(GRUPY[tab]){filtr=GRUPY[tab][0];stan='';q=''}try{localStorage.setItem('mo-tab',tab)}catch(_){}render();scrollTo(0,0);return}
+ const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;sel='';hq='';hile=60;if(GRUPY[tab]){filtr=GRUPY[tab][0];stan='';q=''}try{localStorage.setItem('mo-tab',tab)}catch(_){}render();scrollTo(0,0);return}
  const b=e.target.closest('[data-a]');if(!b)return;const{a,k,id,d}=b.dataset;
  if(a==='zamknij')return zamknij();
  if(a==='cofnij')return cofnij();
@@ -495,6 +534,7 @@ document.addEventListener('click',async e=>{
   try{await navigator.clipboard.writeText(`Wizyta ${pl(d)}\n`+L.map((z,i)=>`${i+1}. ${z.kolczyk?`${z.zwierze} ${nr(z.kolczyk)}`:''}${A.has(z.kolczyk)?' ('+rodz(A.get(z.kolczyk))+(sucha(A.get(z.kolczyk))?', zasuszona':'')+')':''}${z.kolczyk?': ':''}${z.co}${z.pora?' ('+PORA[z.pora]+')':''}`).join('\n'));toast('Lista skopiowana. Możesz ją wkleić do SMS-a.')}catch(_){toast('Telefon nie pozwolił skopiować listy.')}return}
  if(a==='przywroc')return zapisz('Zadanie przywrócone.',()=>popraw('zadania',id,{done:false,doneData:''}));
  if(a==='usun'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Na pewno usunąć?';return}if(await zapisz('Usunięto.',()=>skasuj('zadania',id)))zamknij();return}
+ if(a==='wiecej'){hile+=100;$('hl').innerHTML=listaH();return}
  if(a==='wiersz'){const n=$('wr').children.length;$('wr').insertAdjacentHTML('beforeend',wrow(n));return $('wt-'+n).focus()}
  if(a==='spr'){const x=A.get(k),on=!x.spr;if(await zapisz(on?`${x.n}: na sprzedaż.${x.karS?` Uwaga, mięso w karencji do ${pl(x.karS)}.`:''}`:`${x.n}: już nie na sprzedaż.`,()=>zm(x,{spr:on})))zamknij();return}
  if(a==='usunL'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Na pewno usunąć?';return}if(await zapisz('Wpis usunięty.',()=>skasuj('dziennik',id)))zamknij();return}
