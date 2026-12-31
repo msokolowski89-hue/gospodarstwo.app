@@ -52,8 +52,9 @@ nav button[aria-selected=true]{background:var(--tag);color:#17170f}
 .tag{display:inline-block;background:var(--tag);color:#17170f;border-radius:5px;padding:1px 7px;font:800 17px/1.3 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.3px}
 .rz{display:inline-block;border:2px solid var(--ink);border-radius:5px;padding:0 7px;font-size:14px;line-height:20px;font-weight:700}
 .rz.j{background:var(--ok);border-color:var(--ok);color:var(--on)}
-.dh .rz{border-color:#17170f}.dh .rz.j{background:#17170f;color:#ffd21f;border-color:#17170f}
-.cow>.tg{display:flex;gap:6px;align-items:center}
+.rz.z{background:var(--ink);color:var(--bg)}.rz+.rz{margin-left:6px}.n .rz+.rz,.cow .rz+.rz{margin-left:0}
+.dh .rz{border-color:#17170f}.dh .rz.j,.dh .rz.z{background:#17170f;color:#ffd21f;border-color:#17170f}
+.cow>.tg{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:end}
 .cal{margin:12px 0 18px}
 .cal .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .cal .hd h2{flex:1;font-size:26px;text-align:center}
@@ -99,7 +100,7 @@ textarea{min-height:76px;resize:vertical}
 input[type=checkbox],input[type=radio]{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--ink);margin:0}
 .cow{width:100%;border:0;border-bottom:1px solid var(--line);background:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:start;padding:11px 0;align-items:center}
 .cow b{font:800 23px/1.05 "Barlow Condensed",Barlow,sans-serif}
-.cow span:nth-child(3){color:var(--mute);grid-column:1/-1;font-size:15px}
+.cow>span:nth-child(3){color:var(--mute);grid-column:1/-1;font-size:15px}
 dialog{border:0;padding:0;width:100%;max-width:620px;max-height:92dvh;margin:auto auto 0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);overflow-y:auto}
 dialog::backdrop{background:#000a}
 @media(min-width:700px){dialog{margin:auto;border-radius:18px}}
@@ -238,7 +239,9 @@ function stanUI(){const n=Object.values(pend).reduce((a,b)=>a+b,0);
  $('proba').hidden=!proba;
  $('st').textContent=proba?'To kopia danych. Dzień próbny: '+dzien(today())+'.':bladBazy||(!db?'':!ready.sztuki?'Wczytuję dane…':!navigator.onLine?`Bez internetu. ${n?`Do wysłania: ${n}.`:'Możesz pracować normalnie.'}`:n?`Wysyłam zmiany: ${n}`:'Wszystko zapisane w bazie.')}
 const rodz=a=>a?.g==='jalowka'?'jałówka':'krowa';
-const rz=a=>a?.g?`<span class="rz${a.g==='jalowka'?' j':''}">${rodz(a)}</span>`:'';
+const sucha=a=>a?.g==='krowa'&&isD(a.zas)&&a.zas<=today(); /* zas jest czyszczone przy wycieleniu */
+const wGr=(a,g)=>g==='zas'?sucha(a):a.g===g;
+const rz=a=>a?.g?`<span class="rz${a.g==='jalowka'?' j':''}">${rodz(a)}</span>${sucha(a)?'<span class="rz z">zasuszona</span>':''}`:'';
 const tg=a=>a?.k?`<span class="tag">${esc(nr(a.k))}</span>${rz(a)}`:'';
 function poz(z){if(z.typ==='wizyta')return `<div class="it wet${z.done?' done':''}"><p><b style="font-size:18px">${esc(z.co)}</b>${z.pora?` <span class="pr">${PORA[z.pora]}</span>`:''}${z.uwagi?`<small>${esc(z.uwagi)}</small>`:''}</p><div class="a"><button class="btn s" data-a="usun" data-id="${esc(z.id)}">Odwołaj</button></div></div>`;
  const a=A.get(z.kolczyk)||{n:z.zwierze||'Ogólne',k:z.kolczyk};
@@ -282,9 +285,9 @@ function kalendarz(kal){
  <div class="cal ${kal}"><div class="hd"><button class="btn s" data-a="mies" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><h2>${pierw.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})}</h2><button class="btn s" data-a="mies" data-n="1" aria-label="Następny miesiąc">›</button></div><div class="gr">${['pn','wt','śr','cz','pt','so','nd'].map(x=>`<small>${x}</small>`).join('')}${g}</div><p class="hint" style="margin-top:6px">${kal==='wet'?'Niebieski dzień: umówiona wizyta, rano albo wieczorem. Napis w ramce: wizyta po hormonie, który jeszcze nie był podany. Liczba w pełnym kółku: ile zadań. Puste kółko: ile sztuk można zbadać od tego dnia. Stuknij dzień, żeby umówić albo przenieść wizytę.':'Pełne kółko: zadania. Puste kółko: przewidywane zasuszenia i wycielenia. Niebieski napis: wizyta weterynarza, w ramce przewidywana.'}</p></div>${h}`}
 const opis=a=>[a.stan||'bez statusu',a.zas?`zasuszona ${pl(a.zas)}`:'',a.termin?`wycielenie ${pl(a.termin)}`:a.krycie?`kryta ${pl(a.krycie)} ${a.buhaj}`:a.wyc?`wycielona ${pl(a.wyc)}`:''].filter(Boolean).join(' · ');
 function lista(){const s=q.trim().toUpperCase();
- return[...A.values()].filter(a=>a.g===filtr&&(!stan||a.stan===stan)||s).filter(a=>!s||a.n.toUpperCase().includes(s)||/^\d+$/.test(s)&&a.k.includes(s)).sort((a,b)=>a.n.localeCompare(b.n,'pl')).map(a=>`<button class="cow" data-a="krowa" data-k="${esc(a.k)}"><b>${esc(a.n)}</b><span class="tg">${tg(a)}</span><span>${esc(opis(a))}</span></button>`).join('')||'<p class="no">Nie ma takiej sztuki.</p>'}
-function widokKrow(){const n=g=>[...A.values()].filter(a=>a.g===g).length,l=[...A.values()].filter(a=>a.g===filtr);
- return `<input id="szukaj" type="search" placeholder="Nazwa albo numer kolczyka" aria-label="Szukaj" autocomplete="off" value="${esc(q)}"><div class="chips"><button data-a="gr" data-g="krowa" aria-pressed="${filtr==='krowa'}">Krowy ${n('krowa')}</button><button data-a="gr" data-g="jalowka" aria-pressed="${filtr==='jalowka'}">Jałówki ${n('jalowka')}</button></div><label>Rozród<select id="fst"><option value="">Wszystkie</option>${STANY.map(s=>[s,l.filter(a=>a.stan===s).length]).filter(x=>x[1]).map(([s,c])=>`<option value="${s}"${s===stan?' selected':''}>${s} (${c})</option>`).join('')}</select></label><div id="lista">${lista()}</div>`}
+ return[...A.values()].filter(a=>wGr(a,filtr)&&(!stan||a.stan===stan)||s).filter(a=>!s||a.n.toUpperCase().includes(s)||/^\d+$/.test(s)&&a.k.includes(s)).sort((a,b)=>a.n.localeCompare(b.n,'pl')).map(a=>`<button class="cow" data-a="krowa" data-k="${esc(a.k)}"><b>${esc(a.n)}</b><span class="tg">${tg(a)}</span><span>${esc(opis(a))}</span></button>`).join('')||'<p class="no">Nie ma takiej sztuki.</p>'}
+function widokKrow(){const n=g=>[...A.values()].filter(a=>wGr(a,g)).length,l=[...A.values()].filter(a=>wGr(a,filtr));
+ return `<input id="szukaj" type="search" placeholder="Nazwa albo numer kolczyka" aria-label="Szukaj" autocomplete="off" value="${esc(q)}"><div class="chips"><button data-a="gr" data-g="krowa" aria-pressed="${filtr==='krowa'}">Krowy ${n('krowa')}</button><button data-a="gr" data-g="jalowka" aria-pressed="${filtr==='jalowka'}">Jałówki ${n('jalowka')}</button><button data-a="gr" data-g="zas" aria-pressed="${filtr==='zas'}">Zasuszone ${n('zas')}</button></div><label>Rozród<select id="fst"><option value="">Wszystkie</option>${STANY.map(s=>[s,l.filter(a=>a.stan===s).length]).filter(x=>x[1]).map(([s,c])=>`<option value="${s}"${s===stan?' selected':''}>${s} (${c})</option>`).join('')}</select></label><div id="lista">${lista()}</div>`}
 function render(){zloz();stanUI();const T=today();
  $('dzis').textContent=dzien(T);
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
@@ -402,7 +405,7 @@ document.addEventListener('click',async e=>{
  if(a==='mies'){const[y,m]=mies.split('-').map(Number);mies=ymd(new Date(y,m-1+Number(b.dataset.n),1)).slice(0,7);sel='';return render()}
  if(a==='gr'){filtr=b.dataset.g;stan='';return render()}
  if(a==='kopiuj'){const L=zadania.filter(z=>z.kal==='wet'&&z.data===d&&!z.done&&z.typ!=='wizyta').sort((x,y)=>(x.pora==='wieczor')-(y.pora==='wieczor'));
-  try{await navigator.clipboard.writeText(`Wizyta ${pl(d)}\n`+L.map((z,i)=>`${i+1}. ${z.zwierze} ${nr(z.kolczyk)}${A.has(z.kolczyk)?' ('+rodz(A.get(z.kolczyk))+')':''}: ${z.co}${z.pora?' ('+PORA[z.pora]+')':''}`).join('\n'));toast('Lista skopiowana. Możesz ją wkleić do SMS-a.')}catch(_){toast('Telefon nie pozwolił skopiować listy.')}return}
+  try{await navigator.clipboard.writeText(`Wizyta ${pl(d)}\n`+L.map((z,i)=>`${i+1}. ${z.zwierze} ${nr(z.kolczyk)}${A.has(z.kolczyk)?' ('+rodz(A.get(z.kolczyk))+(sucha(A.get(z.kolczyk))?', zasuszona':'')+')':''}: ${z.co}${z.pora?' ('+PORA[z.pora]+')':''}`).join('\n'));toast('Lista skopiowana. Możesz ją wkleić do SMS-a.')}catch(_){toast('Telefon nie pozwolił skopiować listy.')}return}
  if(a==='przywroc')return zapisz('Zadanie przywrócone.',()=>popraw('zadania',id,{done:false,doneData:''}));
  if(a==='usun'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Na pewno usunąć?';return}if(await zapisz('Usunięto.',()=>skasuj('zadania',id)))zamknij();return}
  if(a==='zrob'){const z=zadania.find(x=>x.id===id);return otworz(!A.has(z.kolczyk)?'zrob':poH(z)?'pohorm':z.typ==='insem'?'kryj':(z.typ==='usg'||z.typ==='bad')&&A.has(z.kolczyk)?'wynik':'zrob',{id,k:z.kolczyk})}
