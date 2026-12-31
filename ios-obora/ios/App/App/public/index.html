@@ -59,6 +59,15 @@ nav button[aria-selected=true]{background:var(--tag);color:#17170f}
 .d i{font-style:normal;font-size:14px;line-height:20px;min-width:22px;padding:0 5px;border-radius:99px;color:var(--on);background:var(--c)}
 .d i.o{background:none;color:inherit;box-shadow:inset 0 0 0 2px var(--c)}
 .d[aria-pressed=true] i:not(.o){background:#17170f;color:#fff}
+.d em{font-style:normal;font-size:12px;line-height:16px;font-weight:700;white-space:nowrap;border-radius:4px;padding:0 3px;background:var(--wet);color:var(--on)}
+.d em.o{background:none;color:var(--wet);box-shadow:inset 0 0 0 1px var(--wet)}
+.wet .d.w{background:var(--wet);color:var(--on)}
+.wet .d.w i{background:var(--on);color:var(--wet)}.wet .d.w i.o{background:none;color:inherit;box-shadow:inset 0 0 0 2px var(--on)}
+.wet .d.w em{padding:0}
+.d.w[aria-pressed=true]{background:var(--tag);color:#17170f}
+.wet .d.w[aria-pressed=true] em{background:none;color:inherit}
+.wet .d.w[aria-pressed=true] i:not(.o){background:#17170f;color:#fff}
+.wet .d.w[aria-pressed=true] i.o{box-shadow:inset 0 0 0 2px #17170f}
 .wet{--c:var(--wet)}.zab{--c:var(--zab)}
 .day{margin:0 0 18px}
 .day>.row{border-bottom:2px solid var(--ink);padding-bottom:6px}
@@ -229,9 +238,11 @@ function hormony(T,bezPlanu){const l=zadania.filter(z=>jestH(z)&&!z.done&&isD(z.
 function kalendarz(kal){
  const T=today(),au=auto(kal),mine=zadania.filter(z=>z.kal===kal&&isD(z.data)),[y,m]=mies.split('-').map(Number),pierw=new Date(y,m-1,1),st=(pierw.getDay()+6)%7,ile=new Date(y,m,0).getDate();
  const czeka=au.filter(o=>kal==='wet'?o.data<=T:o.typ==='nie'),plan=au.filter(o=>!czeka.includes(o));
+ /* wizyty weterynarza: umówione (zadania) i przewidywane (72 h po niepodanym hormonie) */
+ const wizU=zadania.filter(z=>z.kal==='wet'&&!z.done&&isD(z.data)),wizP=(kal==='wet'?au:auto('wet')).filter(o=>o.typ==='poh'),pory=l=>['rano','wieczor',''].filter(p=>l.some(z=>(z.pora||'')===p)),NP={rano:'rano',wieczor:'wieczór','':'wizyta'};
  let g='';for(let i=0;i<st;i++)g+='<span></span>';
- for(let i=1;i<=ile;i++){const d=mies+'-'+pad(i),n=mine.filter(z=>z.data===d&&!z.done).length,o=plan.filter(z=>z.data===d).length;
-  g+=`<button class="d${d===T?' t':''}" data-a="dzien" data-d="${d}" aria-pressed="${sel===d}" aria-label="${dzien(d)}: ${n} zadań, ${o} terminów">${i}<span>${n?`<i>${n}</i>`:''}${o?`<i class="o">${o}</i>`:''}</span></button>`}
+ for(let i=1;i<=ile;i++){const d=mies+'-'+pad(i),wu=pory(wizU.filter(z=>z.data===d)),wp=pory(wizP.filter(z=>z.data===d)).filter(p=>!wu.includes(p)),n=mine.filter(z=>z.data===d&&!z.done).length,o=plan.filter(z=>z.data===d).length;
+  g+=`<button class="d${d===T?' t':''}${wu.length?' w':''}" data-a="dzien" data-d="${d}" aria-pressed="${sel===d}" aria-label="${dzien(d)}: ${n} zadań, ${o} terminów${wu.length?', umówiona wizyta weterynarza '+wu.map(p=>PORA[p]||'').join(' i '):''}${wp.length?', przewidywana wizyta weterynarza '+wp.map(p=>PORA[p]||'').join(' i '):''}">${i}<span>${n?`<i>${n}</i>`:''}${o?`<i class="o">${o}</i>`:''}</span>${wu.map(p=>`<em>${NP[p]}</em>`).join('')}${wp.map(p=>`<em class="o">${NP[p]}</em>`).join('')}</button>`}
  const byP=(a,b)=>(a.pora==='wieczor')-(b.pora==='wieczor')||(a.created||0)-(b.created||0);
  const blok=(d,t,cls,zs,as,ex='')=>`<section class="day ${cls||''}"><div class="row"><h2>${t}</h2>${ex}</div>${zs.sort(byP).map(poz).join('')}${as.map(o=>apoz(o,kal)).join('')}${zs.length||as.length?'':'<p class="no">Nic nie zaplanowano.</p>'}</section>`;
  const kop=d=>kal==='wet'?`<button class="btn s" data-a="kopiuj" data-d="${d}">Kopiuj listę</button>`:'';
@@ -243,7 +254,7 @@ function kalendarz(kal){
   const dni=[...new Set([...wid.filter(z=>!z.done&&z.data>=T).map(z=>z.data),...plan.filter(o=>o.data>=T&&o.data<=add(T,30)).map(o=>o.data)])].sort();
   h+=dni.map(d=>blok(d,ktory(d,T)+dzien(d),'',wid.filter(z=>!z.done&&z.data===d),plan.filter(o=>o.data===d),wid.some(z=>!z.done&&z.data===d)?kop(d):'')).join('')||`<p class="no">${kal==='wet'?'Brak zadań':'Brak innych zabiegów'} na najbliższe 30 dni.</p>`}
  return `<div class="row">${kal==='wet'?'<button class="btn p" data-a="wizyta">Umów wizytę</button>':''}<button class="btn ${kal==='wet'?'':'p'}" data-a="nowe">Dodaj zadanie</button></div>${kal==='zab'&&!sel?hormony(T,czeka):''}
- <div class="cal ${kal}"><div class="hd"><button class="btn s" data-a="mies" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><h2>${pierw.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})}</h2><button class="btn s" data-a="mies" data-n="1" aria-label="Następny miesiąc">›</button></div><div class="gr">${['pn','wt','śr','cz','pt','so','nd'].map(x=>`<small>${x}</small>`).join('')}${g}</div><p class="hint" style="margin-top:6px">Pełne kółko: zadania. Puste kółko: ${kal==='wet'?'od tego dnia można zrobić USG (30 dni po kryciu) albo wypada USG 72 godziny po hormonie':'przewidywane zasuszenia i wycielenia'}.</p></div>${h}`}
+ <div class="cal ${kal}"><div class="hd"><button class="btn s" data-a="mies" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><h2>${pierw.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})}</h2><button class="btn s" data-a="mies" data-n="1" aria-label="Następny miesiąc">›</button></div><div class="gr">${['pn','wt','śr','cz','pt','so','nd'].map(x=>`<small>${x}</small>`).join('')}${g}</div><p class="hint" style="margin-top:6px">${kal==='wet'?'Niebieski dzień: umówiona wizyta, rano albo wieczorem. Napis w ramce: wizyta 72 godziny po hormonie, który jeszcze nie był podany. Liczba w pełnym kółku: ile zadań. Puste kółko: ile sztuk można zbadać od tego dnia.':'Pełne kółko: zadania. Puste kółko: przewidywane zasuszenia i wycielenia. Niebieski napis: wizyta weterynarza, w ramce przewidywana.'}</p></div>${h}`}
 const opis=a=>[a.stan||'bez statusu',a.zas?`zasuszona ${pl(a.zas)}`:'',a.termin?`wycielenie ${pl(a.termin)}`:a.krycie?`kryta ${pl(a.krycie)} ${a.buhaj}`:a.wyc?`wycielona ${pl(a.wyc)}`:''].filter(Boolean).join(' · ');
 function lista(){const s=q.trim().toUpperCase();
  return[...A.values()].filter(a=>a.g===filtr&&(!stan||a.stan===stan)||s).filter(a=>!s||a.n.toUpperCase().includes(s)||/^\d+$/.test(s)&&a.k.includes(s)).sort((a,b)=>a.n.localeCompare(b.n,'pl')).map(a=>`<button class="cow" data-a="krowa" data-k="${esc(a.k)}"><b>${esc(a.n)}</b>${tg(a)}<span>${esc(opis(a))}</span></button>`).join('')||'<p class="no">Nie ma takiej sztuki.</p>'}
