@@ -30,6 +30,9 @@ header{background:var(--tag);color:#17170f;padding:calc(14px + env(safe-area-ins
 header .in{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
 header h1{font-size:36px;flex:1}
 header p{font-weight:600}
+#proba{background:var(--zab);color:var(--on);padding:10px 16px;position:sticky;top:0;z-index:4}
+#proba .in{display:grid;gap:8px}
+#proba .btn{border-color:currentColor}
 main{max-width:760px;margin:auto;padding:14px 16px}
 #stan{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:12px;flex-wrap:wrap}
 #stan span{flex:1 1 200px}
@@ -113,6 +116,7 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600}
 </head>
 <body>
 <header><div class="in"><h1>Moja obora</h1><p id="dzis"></p></div></header>
+<div id="proba" hidden><div class="in"><p><b>Tryb próbny.</b> Nic nie zapisuje się w bazie.</p><div class="row"><button class="btn" data-a="probaDzien">Następny dzień</button><button class="btn" data-a="probaKoniec">Zakończ próbę</button></div></div></div>
 <main>
 <div id="stan"><span id="st" role="status">Wczytuję dane…</span><button class="btn s" data-a="menu">Menu</button></div>
 <div id="w"></div>
@@ -141,7 +145,8 @@ const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const isD=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
 const pl=s=>isD(s)?s.slice(8)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
 const dzien=s=>parse(s).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
-const today=()=>ymd(new Date());
+let proba=null; /* tryb próbny: {dni, sztuki, zadania, dziennik} albo null */
+const today=()=>{const d=new Date();if(proba)d.setDate(d.getDate()+proba.dni);return ymd(d)};
 const PORA={rano:'rano',wieczor:'wieczorem'};
 const CIAZA=280,ZAS=42,USG=30,HUSG=3; /* HUSG: weterynarz robi USG 72 h po hormonie, o tej samej porze */ /* te same zasady co w arkuszu Baza krów; USG od 30. dnia */
 const STANY=['Spoczynek','Do badania','Do krycia','Pokryta','Do kontr. ciel.','Cielna','Kryta nieskut.','Nie kryć'];
@@ -175,6 +180,19 @@ function auto(kal){const o=[],T=today(),open=(k,t)=>zadania.some(z=>!z.done&&z.k
   }}
  return o.sort((x,y)=>x.data<y.data?-1:1)}
 
+/* ---------- tryb próbny: kopia danych w pamięci, Firestore nie bierze w nim udziału ---------- */
+const PK='mo-proba';
+const probaZapisz=()=>{try{localStorage.setItem(PK,JSON.stringify(proba))}catch(e){}};
+const probaDb={collection:c=>({doc:(id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8))=>{const k=Object.keys(COL).find(x=>COL[x]===c);
+ const zmien=async f=>{if(!proba)throw Error('koniec próby');proba[k]=f(proba[k]);({sztuki,zadania,dziennik}=proba);probaZapisz();render()};
+ return{id,set:d=>zmien(l=>[...l.filter(x=>x.id!==id),{...d,id}]),update:d=>zmien(l=>l.map(x=>x.id===id?{...x,...d}:x)),delete:()=>zmien(l=>l.filter(x=>x.id!==id))}}})};
+/* przy każdej zmianie trybu znika „Cofnij”, żeby cofnięcie próby nie trafiło do prawdziwej bazy */
+function przelacz(){if($('dlg').open)zamknij();ost=null;ops=[];$('toast').hidden=true;sel='';koniec.forEach(f=>f());koniec=[];pend={};bladBazy=''}
+function probaWejdz(p){przelacz();proba=p;db=probaDb;({sztuki,zadania,dziennik}=p);ready={sztuki:1,zadania:1,dziennik:1};mies=today().slice(0,7);probaZapisz();render()}
+function probaStart(){if(!db||proba)return;if(!(ready.sztuki&&ready.zadania&&ready.dziennik)){toast('Poczekaj, aż wczytają się dane.');return}
+ probaWejdz(JSON.parse(JSON.stringify({dni:0,sztuki,zadania,dziennik})));scrollTo(0,0)}
+function probaKoniec(){przelacz();proba=null;try{localStorage.removeItem(PK)}catch(e){}db=auth.currentUser?fdb:null;ready={};sztuki=[];zadania=[];dziennik=[];mies=today().slice(0,7);render();if(db)sluchaj();toast('Koniec próby. Znowu pracujesz na prawdziwej bazie.')}
+
 /* ---------- zapis z cofaniem ---------- */
 let ops=[],toastT=0,ost=null;
 const wyslij=p=>p.catch(e=>{toast(e?.code==='permission-denied'?'Baza odrzuciła zapis: brak uprawnień.':'Nie zapisano zmiany: '+(e?.code||'błąd'))});
@@ -194,7 +212,8 @@ const zad=(a,kal,typ,data,pora,co,uw)=>dodaj('zadania',{kal,typ,data,pora:pora||
 
 /* ---------- widoki ---------- */
 function stanUI(){const n=Object.values(pend).reduce((a,b)=>a+b,0);
- $('st').textContent=bladBazy||(!db?'':!ready.sztuki?'Wczytuję dane…':!navigator.onLine?`Bez internetu. ${n?`Do wysłania: ${n}.`:'Możesz pracować normalnie.'}`:n?`Wysyłam zmiany: ${n}`:'Wszystko zapisane w bazie.')}
+ $('proba').hidden=!proba;
+ $('st').textContent=proba?'To kopia danych. Dzień próbny: '+dzien(today())+'.':bladBazy||(!db?'':!ready.sztuki?'Wczytuję dane…':!navigator.onLine?`Bez internetu. ${n?`Do wysłania: ${n}.`:'Możesz pracować normalnie.'}`:n?`Wysyłam zmiany: ${n}`:'Wszystko zapisane w bazie.')}
 const tg=a=>a?.k?`<span class="tag">${esc(nr(a.k))}</span>`:'';
 function poz(z){const a=A.get(z.kolczyk)||{n:z.zwierze||'Ogólne',k:z.kolczyk};
  return `<div class="it ${z.kal}${z.done?' done':''}"><button class="n" data-a="${A.has(z.kolczyk)?'krowa':'edzad'}" data-k="${esc(z.kolczyk)}" data-id="${esc(z.id)}"><b>${esc(a.n)}</b>${tg(a)}</button><p>${z.pora?`<span class="pr">${PORA[z.pora]||''}</span> · `:''}${esc(z.co)}${!z.done&&jestH(z)&&z.typ!=='insem'&&['Pokryta','Do kontr. ciel.','Cielna'].includes(a.stan)&&!/ciel/i.test(z.uwagi||'')?`<small class="err">${a.stan==='Cielna'?'W bazie jest jako cielna!':'Kryta '+pl(a.krycie)+', bez wyniku USG.'} Najpierw sprawdź cielność.</small>`:''}${z.uwagi?`<small>${esc(z.uwagi)}</small>`:''}${z.typ==='hormon'&&!z.done?`<small>USG: ${dzien(add(z.data<today()?today():z.data,HUSG))} ${PORA[z.pora]||''}</small>`:''}${!z.done&&z.data<today()?`<small>zaległe od ${pl(z.data)}</small>`:''}</p><div class="a">${z.done?`<button class="btn s" data-a="przywroc" data-id="${esc(z.id)}">Przywróć</button>`:`<button class="btn p" data-a="zrob" data-id="${esc(z.id)}">${z.typ==='usg'||z.typ==='bad'||poH(z)?'Wynik':'Zrobione'}</button><button class="btn s" data-a="edzad" data-id="${esc(z.id)}">Zmień</button>`}</div></div>`}
@@ -291,8 +310,9 @@ const OKNA={
  wizyta(){return['Wizyta weterynarza',`<form><div class="st">${inp('f-d','Dzień','date',sel||today(),'required')}${pora('p')}</div><fieldset><legend>Co do zbadania</legend><div id="wl"></div></fieldset>${zapB('Umów wizytę')}</form>`,async()=>{const ks=[...document.querySelectorAll('#wl input:checked')].map(x=>x.value),L=auto('wet').filter(o=>o.typ!=='poh'&&ks.includes(o.a.k));
    if(!L.length){blad('Zaznacz sztuki albo dodaj zwykłe zadanie.');return false}const d=v('f-d'),p=r('p');
    return zapisz(`Wizyta ${pl(d)}: ${L.length} szt.`,async()=>{for(const o of L)await zad(o.a,'wet',o.typ,d,p,o.co,o.op)})}]},
- menu(){const L=[...dziennik].filter(x=>x.zr==='Aplikacja').sort((a,b)=>b.created-a.created).slice(0,30);
-  return['Menu',`<div class="row"><button class="btn" data-a="kopia">Kopia danych</button><button class="btn" data-a="wczytaj">Wczytaj dane z pliku</button><button class="btn s" data-a="wyloguj">Wyloguj</button></div><p class="hint">Zalogowano: ${esc(auth?.currentUser?.email)}</p><h3>Ostatnie wpisy z aplikacji</h3><ul class="hi">${L.map(x=>`<li><b>${esc(x.zwierze)}</b> ${pl(x.data)} ${esc(x.zd)} ${esc(x.opis)}</li>`).join('')||'<li>Brak wpisów.</li>'}</ul>`]}
+ menu(){if(!db)return['Menu','<p>Najpierw się zaloguj.</p>'];if(proba)return['Menu','<p>Pracujesz na kopii danych. Wszystko, co tu wpiszesz, zniknie po zakończeniu próby, a prawdziwa baza się nie zmieni.</p><div class="row"><button class="btn p" data-a="probaKoniec">Zakończ próbę</button></div>'];
+  const L=[...dziennik].filter(x=>x.zr==='Aplikacja').sort((a,b)=>b.created-a.created).slice(0,30);
+  return['Menu',`<h3>Próby</h3><p>Tryb próbny działa na kopii danych. Możesz wpisywać, co chcesz, i przesuwać dzień.</p><div class="row"><button class="btn p" data-a="probaStart">Włącz tryb próbny</button></div><h3>Dane</h3><div class="row"><button class="btn" data-a="kopia">Kopia danych</button><button class="btn" data-a="wczytaj">Wczytaj dane z pliku</button><button class="btn s" data-a="wyloguj">Wyloguj</button></div><p class="hint">Zalogowano: ${esc(auth?.currentUser?.email)}</p><h3>Ostatnie wpisy z aplikacji</h3><ul class="hi">${L.map(x=>`<li><b>${esc(x.zwierze)}</b> ${pl(x.data)} ${esc(x.zd)} ${esc(x.opis)}</li>`).join('')||'<li>Brak wpisów.</li>'}</ul>`]}
 };
 async function nast(a,c,d,p,od){
  if(c==='insem')await zad(a,'zab','insem',d,p,'Inseminować',`po USG ${pl(od)}`);
@@ -327,6 +347,9 @@ document.addEventListener('click',async e=>{
  if(a==='cofnij')return cofnij();
  if(a==='zaloguj')return zaloguj();
  if(a==='wyloguj'){if(Object.values(pend).some(Boolean)){toast('Najpierw połącz się z internetem, żeby wysłać zmiany.');return}zamknij();if(window.NATYWNA)NATYWNA.wyloguj();return auth.signOut()}
+ if(a==='probaStart')return probaStart();
+ if(a==='probaKoniec')return probaKoniec();
+ if(a==='probaDzien'){if(!proba)return;proba.dni++;sel='';mies=today().slice(0,7);probaZapisz();return render()}
  if(a==='kopia')return kopia();
  if(a==='wczytaj')return $('plik').click();
  if(a==='dzien'){sel=sel===d?'':d;return render()}
@@ -358,14 +381,14 @@ let koniec=[];
 function sluchaj(){koniec.forEach(f=>f());koniec=[];for(const c in COL)koniec.push(db.collection(COL[c]).onSnapshot({includeMetadataChanges:true},s=>{
   const l=s.docs.map(d=>({...d.data(),id:d.id}));if(c==='sztuki')sztuki=l;else if(c==='zadania')zadania=l;else dziennik=l;
   pend[c]=s.docs.filter(d=>d.metadata.hasPendingWrites).length;if(l.length||!s.metadata.fromCache)ready[c]=1;bladBazy='';render()},
-  e=>{bladBazy=e.code==='permission-denied'?'Brak dostępu do danych: dopisz nowe kolekcje w regułach Firestore.':'Błąd bazy: '+e.code;stanUI();setTimeout(()=>auth.currentUser&&sluchaj(),30000)}))}
+  e=>{bladBazy=e.code==='permission-denied'?'Brak dostępu do danych: dopisz nowe kolekcje w regułach Firestore.':'Błąd bazy: '+e.code;stanUI();setTimeout(()=>auth.currentUser&&!proba&&sluchaj(),30000)}))}
 render();
 const fapp=firebase.initializeApp(window.FIREBASE_CONFIG);
 window.NATYWNA?.przygotuj(fapp);
 fdb=firebase.firestore();auth=firebase.auth();
 if(!window.NATYWNA&&location.hostname==='localhost'){fdb.useEmulator('localhost',8080);auth.useEmulator('http://localhost:9099',{disableWarnings:true})}
 fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{toast('Ta przeglądarka nie zapisze danych do pracy bez internetu.')});
-auth.onAuthStateChanged(u=>{db=u?fdb:null;blog='';ready={};pend={};sztuki=[];zadania=[];dziennik=[];render();if(u){navigator.storage?.persist?.();sluchaj()}else{koniec.forEach(f=>f());koniec=[]}});
+auth.onAuthStateChanged(u=>{if(proba&&u)return;proba=null;db=u?fdb:null;blog='';ready={};pend={};sztuki=[];zadania=[];dziennik=[];render();if(u){navigator.storage?.persist?.();let p=null;try{p=JSON.parse(localStorage.getItem(PK))}catch(e){}if(p?.sztuki)probaWejdz(p);else sluchaj()}else{koniec.forEach(f=>f());koniec=[]}});
 for(const x of['online','offline'])addEventListener(x,stanUI);
 let ostD=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==ostD){ostD=today();render()}});
 if(!window.NATYWNA&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
