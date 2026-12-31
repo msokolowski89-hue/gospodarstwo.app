@@ -60,3 +60,15 @@ Reguły Firestore z adresem użytkownika: `~/Documents/gospodarstwo-reguly-fires
 - Pole K - Zygmuntowie: eAgronom podaje raz działkę `32/2`, raz `32`. Użytkownik nie rozstrzygnął, w aplikacji jest `32/2`.
 - Analiza gleby (P₂O₅ 159,1, K₂O 222,9) jest identyczna dla wszystkich pól, prawdopodobnie to średnia z eAgronom.
 - Brak cen środków, plonów i dat zbioru, więc koszty są puste.
+
+## Obora (aplikacja na iPhone'a, katalog `obora/`)
+
+Osobna aplikacja (PWA) pod adresem https://msokolowski89-hue.github.io/gospodarstwo.app/obora/, dodawana do ekranu głównego iPhone'a. Działa bez internetu: pliki trzyma `obora/sw.js`, dane `enablePersistence` Firestore.
+To jest **główna baza krów** (decyzja użytkownika z 31.12.2026). Nie korzysta z kolekcji `krowy` i `rozrod` aplikacji polowej.
+
+- `obora_sztuki/{pełny numer kolczyka}`: `g (krowa | jalowka), n (nazwa), stan (rozród), krycie, buhaj, wyc, zas, ur, lak, mleko, lks, uw, ubyla (true = nie pokazuj)`. Daty RRRR-MM-DD, brak = "".
+- `obora_zadania/{id}`: `kal (wet | zab), typ (usg | bad | kontrola | hormon | inne), data, pora (rano | wieczor | ""), kolczyk, zwierze, co, uwagi, done, doneData, created`.
+- `obora_dziennik/{id}`: `data, kolczyk, zwierze, zd, opis, zr, created`.
+- Terminy: USG 30 dni po kryciu, wycielenie +280, zasuszenie 42 dni przed wycieleniem (inne niż w aplikacji polowej).
+- `obora/index.html` edytuje się bezpośrednio. Po każdej zmianie plików podnieś `WERSJA` w `obora/sw.js`, inaczej telefon zostanie na starej wersji.
+- Na `localhost` aplikacja łączy się z emulatorami Firebase (auth 9099, firestore 8080), nie z prawdziwą bazą.

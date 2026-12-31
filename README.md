@@ -73,3 +73,9 @@ git push
 ```
 
 Po około minucie nowa wersja jest na stronie.
+
+## Obora na iPhonie
+
+1. W Firebase otwórz **Firestore Database → Reguły** i dopisz do listy kolekcji `'obora_sztuki', 'obora_zadania', 'obora_dziennik'` (wzór w `firestore.rules`), potem **Opublikuj**.
+2. Na komputerze otwórz `https://msokolowski89-hue.github.io/gospodarstwo.app/obora/`, zaloguj się i wczytaj plik z danymi krów.
+3. Na iPhonie otwórz ten adres w Safari, wybierz **Udostępnij → Do ekranu początkowego**, otwórz aplikację z ikony i zaloguj się.

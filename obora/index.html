@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moja obora</title>
+<meta name="theme-color" content="#ffd21f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Obora">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="icon" href="ikona-192.png">
+<style>
+@font-face{font-family:'Barlow';font-weight:400 500;font-display:swap;src:url(fonty/barlow-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+203A,U+2039}
+@font-face{font-family:'Barlow';font-weight:400 500;font-display:swap;src:url(fonty/barlow-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:'Barlow';font-weight:600 700;font-display:swap;src:url(fonty/barlow-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+203A,U+2039}
+@font-face{font-family:'Barlow';font-weight:600 700;font-display:swap;src:url(fonty/barlow-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(fonty/barlow-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+203A,U+2039}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(fonty/barlow-condensed-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15150f);--soft:light-dark(#f3f2ec,#22221a);--ink:light-dark(#17170f,#f4f2e6);--mute:light-dark(#5f5e52,#b5b2a0);--line:light-dark(#dcdacd,#3b3a2e);--tag:#ffd21f;--wet:light-dark(#0b5f8f,#7cc4ee);--zab:light-dark(#b3261e,#ff9a8c);--ok:light-dark(#23693a,#84d39b);--on:light-dark(#fff,#15150f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--wet);outline-offset:2px}
+header{background:var(--tag);color:#17170f;padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
+.in{max-width:760px;margin:auto}
+header .in{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+header h1{font-size:36px;flex:1}
+header p{font-weight:600}
+main{max-width:760px;margin:auto;padding:14px 16px}
+#stan{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:12px;flex-wrap:wrap}
+#stan span{flex:1 1 200px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:2px solid var(--ink);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;min-height:62px;font-weight:600;padding:6px 4px}
+nav button b{display:block;font:800 22px/1 "Barlow Condensed",Barlow,sans-serif}
+nav button[aria-selected=true]{background:var(--tag);color:#17170f}
+.btn{border:2px solid var(--ink);background:none;border-radius:10px;min-height:44px;padding:8px 14px;font-weight:600}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn.s{border-color:var(--line)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>h2{flex:1}
+.tag{display:inline-block;background:var(--tag);color:#17170f;border-radius:5px;padding:1px 7px;font:800 17px/1.3 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.3px}
+.cal{margin:12px 0 18px}
+.cal .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cal .hd h2{flex:1;font-size:26px;text-align:center}
+.cal .hd h2::first-letter{text-transform:uppercase}
+.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.gr small{text-align:center;color:var(--mute);font-weight:600}
+.d{border:0;background:var(--soft);border-radius:8px;min-height:50px;padding:4px 2px;display:grid;justify-items:center;align-content:start;gap:2px;font-weight:600}
+.d.t{box-shadow:inset 0 0 0 2px var(--ink)}
+.d[aria-pressed=true]{background:var(--tag);color:#17170f}
+.d i{font-style:normal;font-size:14px;line-height:20px;min-width:22px;padding:0 5px;border-radius:99px;color:var(--on);background:var(--c)}
+.d i.o{background:none;color:inherit;box-shadow:inset 0 0 0 2px var(--c)}
+.d[aria-pressed=true] i:not(.o){background:#17170f;color:#fff}
+.wet{--c:var(--wet)}.zab{--c:var(--zab)}
+.day{margin:0 0 18px}
+.day>.row{border-bottom:2px solid var(--ink);padding-bottom:6px}
+.day h2{font-size:23px}.day h2::first-letter{text-transform:uppercase}
+.day.late h2{color:var(--zab)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.it .n{border:0;background:none;padding:0;text-align:start;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:30px}
+.it .n b{font:800 23px/1.05 "Barlow Condensed",Barlow,sans-serif}
+.it p{font-size:16px}.it p small{color:var(--mute);font-size:14px;display:block}
+.it .a{display:flex;gap:6px;grid-row:1/span 2;grid-column:2;flex-direction:column}
+.it.done b,.it.done p{text-decoration:line-through;color:var(--mute)}
+.pr{font-weight:700;color:var(--c)}
+.no{color:var(--mute);padding:10px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chips button{border:2px solid var(--line);background:none;border-radius:99px;min-height:44px;padding:4px 14px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px}
+textarea{min-height:76px;resize:vertical}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--ink);margin:0}
+.cow{width:100%;border:0;border-bottom:1px solid var(--line);background:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:start;padding:11px 0;align-items:center}
+.cow b{font:800 23px/1.05 "Barlow Condensed",Barlow,sans-serif}
+.cow span:nth-child(3){color:var(--mute);grid-column:1/-1;font-size:15px}
+dialog{border:0;padding:0;width:100%;max-width:620px;max-height:92dvh;margin:auto auto 0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#000a}
+@media(min-width:700px){dialog{margin:auto;border-radius:18px}}
+.dh{position:sticky;top:0;background:var(--tag);color:#17170f;padding:12px 16px;display:flex;gap:10px;align-items:center;z-index:2}
+.dh h2{font-size:28px;flex:1}
+.dh .btn{border-color:#17170f}
+.db{padding:14px 16px calc(24px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.db h3{font-size:21px;margin-top:4px}
+form{display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:600}
+label.c{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
+.st{display:grid;gap:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:600;padding:0;margin-bottom:4px}
+.op{display:flex;flex-wrap:wrap;gap:8px}
+.op label{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:46px}
+.op label:has(:checked){border-color:var(--ink);background:var(--soft)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:0}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+.hi{list-style:none;margin:0;padding:0}
+.hi li{padding:7px 0;border-bottom:1px solid var(--line)}
+.err{color:var(--zab);font-weight:600}.err:empty{display:none}
+.hint{color:var(--mute);font-size:15px}
+#toast{position:fixed;inset:auto 12px calc(74px + env(safe-area-inset-bottom));max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;z-index:9}
+#toast span{flex:1}
+#toast button{border:0;border-radius:8px;min-height:44px;padding:6px 14px;font-weight:700;background:var(--tag);color:#17170f}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Moja obora</h1><p id="dzis"></p></div></header>
+<main>
+<div id="stan"><span id="st" role="status">Wczytuję dane…</span><button class="btn s" data-a="menu">Menu</button></div>
+<div id="w"></div>
+</main>
+<nav role="tablist" aria-label="Widok">
+<button role="tab" data-tab="wet"><b id="nw">0</b>Weterynarz</button>
+<button role="tab" data-tab="zab"><b id="nz">0</b>Zabiegi</button>
+<button role="tab" data-tab="krowy"><b id="nk">0</b>Krowy</button>
+</nav>
+<div id="toast" role="status" hidden><span></span><button data-a="cofnij">Cofnij</button></div>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button class="btn" data-a="zamknij">Zamknij</button></div><div class="db" id="dbody"></div></dialog>
+<input type="file" id="plik" accept=".json,application/json" hidden>
+<datalist id="sztuki"></datalist><datalist id="buhaje"></datalist>
+<script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-auth-compat.js"></script>
+<script src="lib/firebase-firestore-compat.js"></script>
+<script src="../firebase-config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* daty: zawsze tekst RRRR-MM-DD w czasie lokalnym */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const isD=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+const pl=s=>isD(s)?s.slice(8)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
+const dzien=s=>parse(s).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
+const today=()=>ymd(new Date());
+const PORA={rano:'rano',wieczor:'wieczorem'};
+const CIAZA=280,ZAS=42,USG=30; /* te same zasady co w arkuszu Baza krów; USG od 30. dnia */
+const STANY=['Spoczynek','Do badania','Do krycia','Pokryta','Do kontr. ciel.','Cielna','Kryta nieskut.','Nie kryć'];
+const BUHAJE=['ESQUIRE','MONTEVERDI','RATAPLAN','ZUNA','FAITHFUL','RANKING','RAITON','BENNIE','VIVIFY','YESTA','PATTERN','MOUNTFUJI'];
+let db=null,fdb=null,auth=null,sztuki=[],dziennik=[],zadania=[],ready={},pend={},bladBazy='';
+let tab='wet',mies=today().slice(0,7),sel='',q='',filtr='krowa',stan='',A=new Map(),dlg=null;
+try{tab=localStorage.getItem('mo-tab')||'wet'}catch(e){}
+
+/* ---------- dane: Firestore, z kopią na telefonie ---------- */
+const COL={sztuki:'obora_sztuki',zadania:'obora_zadania',dziennik:'obora_dziennik'};
+const LISTA=c=>c==='sztuki'?sztuki:c==='zadania'?zadania:dziennik;
+function zloz(){A=new Map();for(const d of sztuki){if(d.ubyla)continue;const a={k:d.id,g:'krowa',n:'',stan:'',krycie:'',buhaj:'',ur:'',uw:'',wyc:'',zas:'',lak:'',mleko:'',lks:'',...d};A.set(a.k,a);
+ a.termin=a.stan==='Cielna'&&isD(a.krycie)?add(a.krycie,CIAZA):'';a.pzas=a.g==='krowa'&&a.termin&&!a.zas?add(a.termin,-ZAS):''}}
+const nr=k=>String(k||'').slice(-5);
+const lab=a=>`${a.n} ${nr(a.k)}`;
+function znajdz(s){s=s.trim().toUpperCase();if(!s)return null;const all=[...A.values()];
+ const hit=[a=>lab(a).toUpperCase()===s,a=>a.n.toUpperCase()===s,a=>/^\d{5}$/.test(s)&&nr(a.k)===s,a=>/^\d{4}$/.test(s)&&nr(a.k).startsWith(s),a=>a.k===s];
+ for(const f of hit){const r=all.filter(f);if(r.length===1)return r[0];if(r.length>1)return'wiele'}return undefined}
+
+/* pozycje wyliczane z bazy, bez zapisywania */
+function auto(kal){const o=[],T=today(),open=(k,t)=>zadania.some(z=>!z.done&&z.kolczyk===k&&z.kal===kal&&(!t||z.typ===t));
+ for(const a of A.values()){
+  if(kal==='wet'){
+   if(['Pokryta','Do kontr. ciel.'].includes(a.stan)&&isD(a.krycie)&&!open(a.k,'usg'))o.push({a,typ:'usg',data:add(a.krycie,USG),co:'USG na cielność',op:`kryta ${pl(a.krycie)}${a.buhaj?', '+a.buhaj:''}`});
+   if(a.stan==='Do badania'&&!open(a.k))o.push({a,typ:'bad',data:T,co:'Badanie po wycieleniu',op:a.wyc?`wycielona ${pl(a.wyc)}`:''});
+  }else{
+   if(a.pzas)o.push({a,typ:'zas',data:a.pzas,co:'Zasuszenie',op:`wycielenie ${pl(a.termin)}`});
+   if(a.termin)o.push({a,typ:'wyc',data:a.termin,co:'Wycielenie',op:`${a.g==='jalowka'?'jałówka, ':''}buhaj ${a.buhaj||'?'}`});
+   if(a.stan==='Kryta nieskut.'&&!zadania.some(z=>!z.done&&z.kolczyk===a.k))o.push({a,typ:'nie',data:T,co:'Niecielna, brak planu',op:'zaplanuj hormon, wkładkę albo krycie'});
+  }}
+ return o.sort((x,y)=>x.data<y.data?-1:1)}
+
+/* ---------- zapis z cofaniem ---------- */
+let ops=[],toastT=0,ost=null;
+const wyslij=p=>p.catch(e=>{toast(e?.code==='permission-denied'?'Baza odrzuciła zapis: brak uprawnień.':'Nie zapisano zmiany: '+(e?.code||'błąd'))});
+const doc=(c,id)=>id?db.collection(COL[c]).doc(id):db.collection(COL[c]).doc();
+async function dodaj(c,d){const r=doc(c);wyslij(r.set({...d,created:Date.now()+ops.length}));ops.push({c,id:r.id})}
+async function popraw(c,id,d){const{id:_,...prev}=LISTA(c).find(x=>x.id===id);wyslij(doc(c,id).update(d));ops.push({c,id,prev})}
+async function skasuj(c,id){const{id:_,...prev}=LISTA(c).find(x=>x.id===id);wyslij(doc(c,id).delete());ops.push({c,id,prev})}
+const odwroc=l=>{for(const o of[...l].reverse())wyslij(o.prev?doc(o.c,o.id).set(o.prev):doc(o.c,o.id).delete())};
+async function zapisz(txt,f){if(!db){blad('Najpierw się zaloguj.');return false}
+ ops=[];try{await f();ost=ops;toast(txt,true);return true}catch(e){odwroc(ops);blad('Nie zapisano. Spróbuj jeszcze raz.');return false}}
+function cofnij(){const l=ost;ost=null;if(!l)return;odwroc(l);toast('Cofnięto.')}
+function toast(t,u){const x=$('toast');x.hidden=false;x.firstElementChild.textContent=t;x.lastElementChild.hidden=!u;clearTimeout(toastT);toastT=setTimeout(()=>x.hidden=true,u?12000:4000)}
+const blad=t=>{const e=$('dbody').querySelector('.err');if($('dlg').open&&e)e.textContent=t;else toast(t)};
+/* zmiana danych sztuki i wpis do dziennika */
+const zm=async(a,set,ev)=>{if(set&&Object.keys(set).length)await popraw('sztuki',a.k,set);if(ev)await dodaj('dziennik',{...ev,kolczyk:a.k,zwierze:a.n,zr:'Aplikacja'})};
+const zad=(a,kal,typ,data,pora,co,uw)=>dodaj('zadania',{kal,typ,data,pora:pora||'',kolczyk:a?.k||'',zwierze:a?.n||'',co,uwagi:uw||'',done:false});
+/* 72 h = ta sama pora za 3 dni; 60 h: rano → wieczór za 2 dni, wieczór → rano za 3 dni */
+const po=(h,d,p)=>h==='72'?[add(d,3),p]:p==='wieczor'?[add(d,3),'rano']:[add(d,2),'wieczor'];
+
+/* ---------- widoki ---------- */
+function stanUI(){const n=Object.values(pend).reduce((a,b)=>a+b,0);
+ $('st').textContent=bladBazy||(!db?'':!ready.sztuki?'Wczytuję dane…':!navigator.onLine?`Bez internetu. ${n?`Do wysłania: ${n}.`:'Możesz pracować normalnie.'}`:n?`Wysyłam zmiany: ${n}`:'Wszystko zapisane w bazie.')}
+const tg=a=>a?.k?`<span class="tag">${esc(nr(a.k))}</span>`:'';
+function poz(z){const a=A.get(z.kolczyk)||{n:z.zwierze||'Ogólne',k:z.kolczyk};
+ return `<div class="it ${z.kal}${z.done?' done':''}"><button class="n" data-a="${A.has(z.kolczyk)?'krowa':'edzad'}" data-k="${esc(z.kolczyk)}" data-id="${esc(z.id)}"><b>${esc(a.n)}</b>${tg(a)}</button><p>${z.pora?`<span class="pr">${PORA[z.pora]||''}</span> · `:''}${esc(z.co)}${z.uwagi?`<small>${esc(z.uwagi)}</small>`:''}${!z.done&&z.data<today()?`<small>zaległe od ${pl(z.data)}</small>`:''}</p><div class="a">${z.done?`<button class="btn s" data-a="przywroc" data-id="${esc(z.id)}">Przywróć</button>`:`<button class="btn p" data-a="zrob" data-id="${esc(z.id)}">${z.typ==='usg'||z.typ==='bad'?'Wynik':'Zrobione'}</button><button class="btn s" data-a="edzad" data-id="${esc(z.id)}">Zmień</button>`}</div></div>`}
+function apoz(o,kal){const B={usg:[['wynik','Wynik']],bad:[['wynik','Wynik']],zas:[['zasusz','Zasuszona']],wyc:[['wyciel','Wycieliła się']],nie:[['plan','Zaplanuj']]}[o.typ];
+ return `<div class="it ${kal}"><button class="n" data-a="krowa" data-k="${esc(o.a.k)}"><b>${esc(o.a.n)}</b>${tg(o.a)}</button><p>${esc(o.co)}<small>${esc(o.op)}</small></p><div class="a">${B.map(([a,t])=>`<button class="btn s" data-a="${a}" data-k="${esc(o.a.k)}">${t}</button>`).join('')}</div></div>`}
+function kalendarz(kal){
+ const T=today(),au=auto(kal),mine=zadania.filter(z=>z.kal===kal&&isD(z.data)),[y,m]=mies.split('-').map(Number),pierw=new Date(y,m-1,1),st=(pierw.getDay()+6)%7,ile=new Date(y,m,0).getDate();
+ const czeka=au.filter(o=>kal==='wet'?o.data<=T:o.typ==='nie'),plan=au.filter(o=>!czeka.includes(o));
+ let g='';for(let i=0;i<st;i++)g+='<span></span>';
+ for(let i=1;i<=ile;i++){const d=mies+'-'+pad(i),n=mine.filter(z=>z.data===d&&!z.done).length,o=plan.filter(z=>z.data===d).length;
+  g+=`<button class="d${d===T?' t':''}" data-a="dzien" data-d="${d}" aria-pressed="${sel===d}" aria-label="${dzien(d)}: ${n} zadań, ${o} terminów">${i}<span>${n?`<i>${n}</i>`:''}${o?`<i class="o">${o}</i>`:''}</span></button>`}
+ const byP=(a,b)=>(a.pora==='wieczor')-(b.pora==='wieczor')||(a.created||0)-(b.created||0);
+ const blok=(d,t,cls,zs,as,ex='')=>`<section class="day ${cls||''}"><div class="row"><h2>${t}</h2>${ex}</div>${zs.sort(byP).map(poz).join('')}${as.map(o=>apoz(o,kal)).join('')}${zs.length||as.length?'':'<p class="no">Nic nie zaplanowano.</p>'}</section>`;
+ const kop=d=>kal==='wet'?`<button class="btn s" data-a="kopiuj" data-d="${d}">Kopiuj listę</button>`:'';
+ let h='';
+ if(sel)h=blok(sel,dzien(sel),'',mine.filter(z=>z.data===sel),plan.filter(o=>o.data===sel),kop(sel)+`<button class="btn s" data-a="dzien" data-d="${sel}">Wszystkie dni</button>`);
+ else{const late=mine.filter(z=>!z.done&&z.data<T),lp=plan.filter(o=>o.data<T);
+  if(late.length||lp.length)h+=blok('','Zaległe','late',late,lp);
+  if(czeka.length)h+=blok('',kal==='wet'?'Czekają na weterynarza':'Do zaplanowania','',[],czeka);
+  const dni=[...new Set([...mine.filter(z=>!z.done&&z.data>=T).map(z=>z.data),...plan.filter(o=>o.data>=T&&o.data<=add(T,30)).map(o=>o.data)])].sort();
+  h+=dni.map(d=>blok(d,(d===T?'Dziś, ':d===add(T,1)?'Jutro, ':'')+dzien(d),'',mine.filter(z=>!z.done&&z.data===d),plan.filter(o=>o.data===d),mine.some(z=>!z.done&&z.data===d)?kop(d):'')).join('')||'<p class="no">Brak zadań na najbliższe 30 dni.</p>'}
+ return `<div class="row">${kal==='wet'?'<button class="btn p" data-a="wizyta">Umów wizytę</button>':''}<button class="btn ${kal==='wet'?'':'p'}" data-a="nowe">Dodaj zadanie</button></div>
+ <div class="cal ${kal}"><div class="hd"><button class="btn s" data-a="mies" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><h2>${pierw.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})}</h2><button class="btn s" data-a="mies" data-n="1" aria-label="Następny miesiąc">›</button></div><div class="gr">${['pn','wt','śr','cz','pt','so','nd'].map(x=>`<small>${x}</small>`).join('')}${g}</div><p class="hint" style="margin-top:6px">Pełne kółko: zadania. Puste kółko: ${kal==='wet'?'od tego dnia można zrobić USG (30 dni po kryciu)':'przewidywane zasuszenia i wycielenia'}.</p></div>${h}`}
+const opis=a=>[a.stan||'bez statusu',a.zas?`zasuszona ${pl(a.zas)}`:'',a.termin?`wycielenie ${pl(a.termin)}`:a.krycie?`kryta ${pl(a.krycie)} ${a.buhaj}`:a.wyc?`wycielona ${pl(a.wyc)}`:''].filter(Boolean).join(' · ');
+function lista(){const s=q.trim().toUpperCase();
+ return[...A.values()].filter(a=>a.g===filtr&&(!stan||a.stan===stan)||s).filter(a=>!s||a.n.toUpperCase().includes(s)||/^\d+$/.test(s)&&a.k.includes(s)).sort((a,b)=>a.n.localeCompare(b.n,'pl')).map(a=>`<button class="cow" data-a="krowa" data-k="${esc(a.k)}"><b>${esc(a.n)}</b>${tg(a)}<span>${esc(opis(a))}</span></button>`).join('')||'<p class="no">Nie ma takiej sztuki.</p>'}
+function widokKrow(){const n=g=>[...A.values()].filter(a=>a.g===g).length,l=[...A.values()].filter(a=>a.g===filtr);
+ return `<input id="szukaj" type="search" placeholder="Nazwa albo numer kolczyka" aria-label="Szukaj" autocomplete="off" value="${esc(q)}"><div class="chips"><button data-a="gr" data-g="krowa" aria-pressed="${filtr==='krowa'}">Krowy ${n('krowa')}</button><button data-a="gr" data-g="jalowka" aria-pressed="${filtr==='jalowka'}">Jałówki ${n('jalowka')}</button></div><label>Rozród<select id="fst"><option value="">Wszystkie</option>${STANY.map(s=>[s,l.filter(a=>a.stan===s).length]).filter(x=>x[1]).map(([s,c])=>`<option value="${s}"${s===stan?' selected':''}>${s} (${c})</option>`).join('')}</select></label><div id="lista">${lista()}</div>`}
+function render(){zloz();stanUI();const T=today();
+ $('dzis').textContent=dzien(T);
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+ for(const[i,k]of[['nw','wet'],['nz','zab']])$(i).textContent=zadania.filter(z=>z.kal===k&&!z.done&&z.data<=T).length+auto(k).filter(o=>o.data<=T).length;
+ $('nk').textContent=A.size;
+ if(tab==='krowy'&&$('szukaj')&&document.activeElement===$('szukaj'))$('lista').innerHTML=lista();
+ else $('w').innerHTML=!db?logowanie():!ready.sztuki?'':!sztuki.length?pusto():tab==='krowy'?widokKrow():kalendarz(tab);
+ $('sztuki').innerHTML=[...A.values()].map(a=>`<option value="${esc(lab(a))}">`).join('');
+ $('buhaje').innerHTML=[...new Set([...BUHAJE,...[...A.values()].map(a=>a.buhaj).filter(Boolean)])].map(b=>`<option value="${esc(b)}">`).join('')}
+
+/* ---------- okna ---------- */
+const inp=(id,l,t='text',v='',x='')=>`<label>${l}<input id="${id}" type="${t}" value="${esc(v)}" ${x}></label>`;
+const rad=(n,l,o,v)=>`<fieldset><legend>${l}</legend><div class="op">${o.map(([k,t])=>`<label><input type="radio" name="${n}" id="${n}-${k||'brak'}" value="${k}"${k===v?' checked':''}>${t}</label>`).join('')}</div></fieldset>`;
+const pora=(n,v='rano')=>rad(n,'Pora',[['rano','Rano'],['wieczor','Wieczorem'],['','Bez pory']],v);
+const terazP=()=>new Date().getHours()<13?'rano':'wieczor';
+const v=i=>$(i)?.value.trim()??'',r=n=>document.querySelector(`[name=${n}]:checked`)?.value??'';
+const zapB=(t='Zapisz')=>`<p class="err" role="alert"></p><button class="btn p">${t}</button>`;
+const dalej=()=>`<div id="dalej" hidden>${rad('co','Co dalej?',[['','Nic'],['hormon','Hormon'],['wkladka','Wkładka'],['cysta','Cysta'],['powt','Powtórzyć badanie']],'')}<div id="dk" hidden style="margin-top:12px"><div class="st">${inp('dkd','Dzień','date',today())}${pora('dkp',terazP())}</div><p class="hint" id="dkh"></p></div></div>`;
+const OKNA={
+ krowa({k}){const a=A.get(k);if(!a)return;const H=[...dziennik.filter(x=>x.kolczyk===k).map(x=>[x.data,x.zd,x.opis])].sort((x,y)=>x[0]<y[0]?1:-1),Z=zadania.filter(z=>z.kolczyk===k&&!z.done).sort((x,y)=>x.data<y.data?-1:1);
+  const F=[['Kolczyk',a.k],['Rozród',a.stan],['Ostatnie krycie',a.krycie&&`${pl(a.krycie)} ${a.buhaj} (${diff(a.krycie,today())} dni temu)`],['Wycielenie, termin',pl(a.termin)],['Zasuszenie, termin',pl(a.pzas)],['Zasuszona',pl(a.zas)],['Ostatnie wycielenie',a.wyc&&`${pl(a.wyc)} (${diff(a.wyc,today())} dni temu)`],['Laktacja',a.lak],['Mleko 11.12',a.mleko&&a.mleko+' kg'],['Komórki',a.lks&&a.lks+' tys.'],['Urodzona',pl(a.ur)],['Uwagi',a.uw]].filter(f=>f[1]);
+  return[a.n,`<dl>${F.map(([t,x])=>`<dt>${t}</dt><dd>${esc(x)}</dd>`).join('')}</dl><h3>Wpisz</h3><div class="row">${[['kryj','Krycie'],['wynik','Wynik USG'],['ruja','Ruja'],...(a.g==='krowa'&&!a.zas?[['zasusz','Zasuszenie']]:[]),...(a.stan==='Cielna'?[['wyciel','Wycielenie']]:[]),['inne','Inne zdarzenie'],['plan','Zaplanuj zabieg'],['popraw','Popraw dane']].map(([x,t])=>`<button class="btn" data-a="${x}" data-k="${esc(k)}">${t}</button>`).join('')}</div>${Z.length?`<h3>Zaplanowane</h3><ul class="hi">${Z.map(z=>`<li><b>${pl(z.data)} ${PORA[z.pora]||''}</b> ${esc(z.co)}</li>`).join('')}</ul>`:''}<h3>Historia od 1.10.2026</h3><ul class="hi">${H.map(h=>`<li><b>${pl(h[0])} ${esc(h[1])}</b> ${esc(h[2])}</li>`).join('')||'<li>Brak wpisów.</li>'}</ul>`]},
+ kryj({k}){const a=A.get(k);return[`Krycie: ${a.n}`,`<form>${inp('f-d','Data','date',today(),'required')}${inp('f-b','Buhaj','text','','list="buhaje" required autocomplete="off"')}<label class="c"><input type="checkbox" id="f-s">Nasienie seksowane</label>${inp('f-kto','Kto inseminował')}${zapB()}</form>`,async()=>{const b=v('f-b').toUpperCase();return zapisz(`${a.n}: krycie zapisane, USG od ${pl(add(v('f-d'),USG))}.`,()=>zm(a,{stan:'Pokryta',krycie:v('f-d'),buhaj:b},{data:v('f-d'),zd:'Pokrycie',opis:['Inseminacja',b,$('f-s').checked?'nasienie seksowane':'',v('f-kto')].filter(Boolean).join(', ')}))}]},
+ wynik({k,id}){const a=A.get(k),z=zadania.find(x=>x.id===id),bad=a.stan==='Do badania';
+  return[`${bad?'Badanie':'Wynik USG'}: ${a.n}`,`<form><p class="hint">${esc(opis(a))}</p>${inp('f-d','Data badania','date',today(),'required')}${rad('w','Wynik',bad?[['ok','W porządku, do krycia'],['nie','Wymaga działania']]:[['tak','Cielna'],['nie','Niecielna'],['powt','Powtórzyć badanie']],'')}<div id="powt" hidden>${inp('pwd','Powtórzyć dnia','date',add(today(),7))}</div>${dalej()}<label>Uwagi<textarea id="f-u"></textarea></label>${zapB()}</form>`,async()=>{
+   const w=r('w'),d=v('f-d'),u=v('f-u'),c=r('co');if(!w){blad('Zaznacz wynik.');return false}
+   const dn=isD(a.krycie)?`, ${diff(a.krycie,d)} dni po kryciu (USG)`:' (USG)';
+   const od=w==='nie'?c:'',rd=w==='powt'?v('pwd'):v('dkd');if((w==='powt'||od)&&!isD(rd)){blad('Podaj dzień.');return false}
+   return zapisz(`${a.n}: wynik zapisany.`,async()=>{
+    if(z)await popraw('zadania',z.id,{done:true,doneData:d});
+    if(w==='powt'){await zad(a,'wet','usg',rd,'', 'USG na cielność, powtórka',u);return}
+    const set=bad?{stan:'Do krycia'}:{stan:w==='tak'?'Cielna':a.stan==='Nie kryć'?'Nie kryć':'Kryta nieskut.'};
+    await zm(a,bad&&w==='nie'?{}:set,{data:d,zd:bad?'Badanie po wycieleniu':'Badanie cielności',opis:(bad?(w==='ok'?'W porządku':'Wymaga działania'):(w==='tak'?'Cielna':'Niecielna')+dn)+(od==='cysta'?', cysta':'')+(u?'. '+u:'')});
+    if(od)await nast(a,od,rd,r('dkp'),d)})}]},
+ plan({k}){const a=A.get(k);return[`Zaplanuj: ${a.n}`,`<form>${dalej().replace(' hidden','')}${zapB()}</form>`,async()=>{const c=r('co');if(!c){blad('Wybierz zabieg.');return false}if(!isD(v('dkd'))){blad('Podaj dzień.');return false}return zapisz(`${a.n}: zaplanowano.`,()=>nast(a,c,v('dkd'),r('dkp'),today()))}]},
+ zrob({id}){const z=zadania.find(x=>x.id===id),a=A.get(z.kolczyk),h=z.typ==='hormon';
+  return[`${z.co}: ${a?.n||'zrobione'}`,`<form>${inp('f-d','Wykonano dnia','date',today(),'required')}${h?pora('hp',z.pora||terazP())+rad('hw','Weterynarz po hormonie',[['72','za 72 godziny'],['60','za 60 godzin'],['','bez wizyty']],'72')+'<p class="hint" id="hh"></p>':''}<label>Uwagi<textarea id="f-u"></textarea></label>${zapB('Zapisz jako zrobione')}</form>`,async()=>{const d=v('f-d'),u=v('f-u');
+   return zapisz(`${a?.n||z.co}: zrobione.`,async()=>{await popraw('zadania',id,{done:true,doneData:d});
+    if(a){const p=h?r('hp'):z.pora,set=h&&/^Hormon do podania [\d.]+( \S+)?\.?$/.test(a.uw)?{uw:`Hormon podany ${pl(d)}${p?' '+PORA[p]:''}.`}:{};
+     await zm(a,set,{data:d,zd:h?'Hormon':'Inne',opis:(h?'Podany'+(p?' '+PORA[p]:''):z.co+', zrobione')+(u?'. '+u:'')});
+     if(h&&r('hw')){const[wd,wp]=po(r('hw'),d,p);await zad(a,'wet','kontrola',wd,wp,'USG po hormonie',`hormon ${pl(d)} ${PORA[p]||''}`)}}})}]},
+ zasusz({k}){const a=A.get(k);return[`Zasuszenie: ${a.n}`,`<form>${inp('f-d','Zasuszona dnia','date',today(),'required')}<label>Uwagi<textarea id="f-u"></textarea></label>${zapB()}</form>`,()=>zapisz(`${a.n}: zasuszona.`,()=>zm(a,{zas:v('f-d')},{data:v('f-d'),zd:'Zasuszenie',opis:v('f-u')}))]},
+ wyciel({k}){const a=A.get(k);return[`Wycielenie: ${a.n}`,`<form>${inp('f-d','Data','date',today(),'required')}${rad('pl','Cielę',[['Cieliczka','Cieliczka'],['Byczek','Byczek'],['Bliźnięta','Bliźnięta'],['Martwe','Martwe']],'')}${inp('f-m','Waga cielęcia, kg','number','','min="1" max="99" inputmode="numeric"')}<label>Uwagi (kolczyk, imię, przebieg)<textarea id="f-u"></textarea></label>${zapB()}</form>`,async()=>{const p=r('pl');if(!p){blad('Zaznacz cielę.');return false}
+   return zapisz(`${a.n}: wycielenie zapisane.`,()=>zm(a,{g:'krowa',stan:'Spoczynek',wyc:v('f-d'),zas:'',krycie:'',buhaj:'',lak:(Number(a.lak)||0)+1},{data:v('f-d'),zd:'Wycielenie',opis:[p,v('f-m')&&v('f-m')+' kg',v('f-u')].filter(Boolean).join(', ')}))}]},
+ ruja({k}){const a=A.get(k);return[`Ruja: ${a.n}`,`<form>${inp('f-d','Data','date',today(),'required')}<label>Uwagi<textarea id="f-u"></textarea></label>${zapB()}</form>`,()=>zapisz(`${a.n}: ruja zapisana.`,()=>zm(a,{},{data:v('f-d'),zd:'Ruja',opis:v('f-u')}))]},
+ inne({k}){const a=A.get(k);return[`Zdarzenie: ${a.n}`,`<form>${inp('f-d','Data','date',today(),'required')}<label>Co się stało<textarea id="f-u" required placeholder="np. zapalenie wymienia, lek i karencja, sprzedaż"></textarea></label>${zapB()}</form>`,()=>zapisz(`${a.n}: zdarzenie zapisane.`,()=>zm(a,{},{data:v('f-d'),zd:'Inne',opis:v('f-u')}))]},
+ popraw({k}){const a=A.get(k),kr=a.g==='krowa';return[`Popraw: ${a.n}`,`<form>${inp('e-n','Nazwa','text',a.n,'required maxlength="30"')}<label>Rozród<select id="e-stan">${STANY.map(s=>`<option${s===a.stan?' selected':''}>${s}</option>`).join('')}</select></label><div class="two">${inp('e-krycie','Ostatnie krycie','date',a.krycie)}${inp('e-buhaj','Buhaj','text',a.buhaj,'list="buhaje" autocomplete="off"')}</div>${kr?`<div class="two">${inp('e-wyc','Ostatnie wycielenie','date',a.wyc)}${inp('e-zas','Zasuszona dnia','date',a.zas)}</div>`:''}<label>Uwagi<textarea id="e-uw">${esc(a.uw)}</textarea></label>${zapB()}</form>`,async()=>{const s={};for(const f of['n','stan','krycie','buhaj',...(kr?['wyc','zas']:[]),'uw']){let x=v('e-'+f);if(f==='n'||f==='buhaj')x=x.toUpperCase();if(x!==String(a[f]))s[f]=x}
+   if(!Object.keys(s).length){blad('Nic nie zmieniono.');return false}return zapisz(`${a.n}: dane poprawione.`,()=>zm(a,s))}]},
+ nowe(){return['Nowe zadanie',`<form>${rad('kal','Kalendarz',[['wet','Weterynarz'],['zab','Zabiegi']],tab==='wet'?'wet':'zab')}${inp('f-k','Krowa albo jałówka (nazwa lub numer)','text','','list="sztuki" autocomplete="off"')}<label>Rodzaj<select id="f-t"></select></label>${inp('f-c','Co zrobić','text','','required')}<div class="st">${inp('f-d','Dzień','date',sel||today(),'required')}${pora('p')}</div><label>Uwagi<textarea id="f-u"></textarea></label>${zapB()}</form>`,async()=>{const a=znajdz(v('f-k'));if(a===undefined){blad('Nie ma takiej sztuki w bazie.');return false}if(a==='wiele'){blad('Pasuje kilka sztuk. Wybierz z listy.');return false}
+   if(v('f-t')==='usg'&&!a){blad('Podaj krowę albo jałówkę.');return false}return zapisz('Zadanie dodane.',()=>zad(a,r('kal'),v('f-t'),v('f-d'),r('p'),v('f-c'),v('f-u')))}]},
+ edzad({id}){const z=zadania.find(x=>x.id===id);return[z.zwierze||z.co,`<form>${inp('f-c','Co zrobić','text',z.co,'required')}<div class="st">${inp('f-d','Dzień','date',z.data,'required')}${pora('p',z.pora)}</div><label>Uwagi<textarea id="f-u">${esc(z.uwagi)}</textarea></label>${zapB()}</form><button class="btn s" data-a="usun" data-id="${esc(id)}">Usuń zadanie</button>`,()=>zapisz('Zadanie zmienione.',()=>popraw('zadania',id,{co:v('f-c'),data:v('f-d'),pora:r('p'),uwagi:v('f-u')}))]},
+ wizyta(){return['Wizyta weterynarza',`<form><div class="st">${inp('f-d','Dzień','date',sel||today(),'required')}${pora('p')}</div><fieldset><legend>Co do zbadania</legend><div id="wl"></div></fieldset>${zapB('Umów wizytę')}</form>`,async()=>{const ks=[...document.querySelectorAll('#wl input:checked')].map(x=>x.value),L=auto('wet').filter(o=>ks.includes(o.a.k));
+   if(!L.length){blad('Zaznacz sztuki albo dodaj zwykłe zadanie.');return false}const d=v('f-d'),p=r('p');
+   return zapisz(`Wizyta ${pl(d)}: ${L.length} szt.`,async()=>{for(const o of L)await zad(o.a,'wet',o.typ,d,p,o.co,o.op)})}]},
+ menu(){const L=[...dziennik].filter(x=>x.zr==='Aplikacja').sort((a,b)=>b.created-a.created).slice(0,30);
+  return['Menu',`<div class="row"><button class="btn" data-a="kopia">Kopia danych</button><button class="btn" data-a="wczytaj">Wczytaj dane z pliku</button><button class="btn s" data-a="wyloguj">Wyloguj</button></div><p class="hint">Zalogowano: ${esc(auth?.currentUser?.email)}</p><h3>Ostatnie wpisy z aplikacji</h3><ul class="hi">${L.map(x=>`<li><b>${esc(x.zwierze)}</b> ${pl(x.data)} ${esc(x.zd)} ${esc(x.opis)}</li>`).join('')||'<li>Brak wpisów.</li>'}</ul>`]}
+};
+async function nast(a,c,d,p,od){
+ if(c==='hormon')await zad(a,'zab','hormon',d,p,'Podać hormon');
+ if(c==='wkladka'){await zad(a,'zab','inne',od,'','Założyć wkładkę');await zad(a,'zab','inne',d,p,'Podać hormon przy wkładce',`wkładka od ${pl(od)}`);await zad(a,'zab','inne',add(d,1),p,'Wyjąć wkładkę',`wkładka od ${pl(od)}`);await zad(a,'wet','kontrola',add(d,3),p,'USG po hormonie',`wkładka od ${pl(od)}`)}
+ if(c==='cysta')await zad(a,'wet','kontrola',d,p,'USG kontrolne, cysta',`cysta ${pl(od)}`);
+ if(c==='powt')await zad(a,'wet','usg',d,p,'USG, powtórka')}
+let akcja=null;
+function otworz(k,args={}){const o=OKNA[k]?.(args);if(!o)return;dlg={k,args};$('dt').textContent=o[0];$('dbody').innerHTML=o[1];akcja=o[2];if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;pokaz()}
+function zamknij(){dlg=null;akcja=null;$('dlg').close()}
+$('dlg').addEventListener('close',()=>{dlg=null});
+const RODZ={wet:[['usg','USG na cielność'],['kontrola','USG po hormonie'],['kontrola2','USG kontrolne, cysta'],['inne','Inne']],zab:[['hormon','Podać hormon'],['wk','Założyć wkładkę'],['wk2','Wyjąć wkładkę'],['inne','Inne']]};
+/* pola zależne od wyboru */
+function pokaz(e){
+ const id=e?.target?.id||'',nm=e?.target?.name||'';
+ if($('f-t')){const k=r('kal');if($('f-t').dataset.k!==k){$('f-t').dataset.k=k;$('f-t').innerHTML=RODZ[k].map(([a,t])=>`<option value="${a}">${t}</option>`).join('');$('f-c').value=RODZ[k][0][1]}
+  else if(id==='f-t')$('f-c').value=v('f-t')==='inne'?'':RODZ[k].find(x=>x[0]===v('f-t'))[1]}
+ if($('dalej')&&dlg?.k==='wynik'){$('dalej').hidden=r('w')!=='nie';$('powt').hidden=r('w')!=='powt'}
+ if($('dk')){const c=r('co');$('dk').hidden=!c;if(nm==='co')$('dkd').value=add(today(),{wkladka:10,cysta:10,powt:7}[c]||0);
+  const d=v('dkd');$('dkh').textContent=c==='wkladka'&&isD(d)?`Hormon ${pl(d)}, wyjęcie wkładki ${pl(add(d,1))}, USG ${pl(add(d,3))}.`:c==='cysta'?'Dzień badania kontrolnego.':c==='hormon'?'Dzień podania hormonu.':''}
+ if($('hh')){const h=r('hw'),d=v('f-d');$('hh').textContent=h&&isD(d)?(([x,p])=>`Wizyta: ${dzien(x)} ${PORA[p]||''}`)(po(h,d,r('hp'))):''}
+ if($('wl')&&(!e||id==='f-d')){const d=v('f-d');$('wl').innerHTML=auto('wet').filter(o=>isD(d)&&o.data<=d).map(o=>`<label class="c"><input type="checkbox" id="w-${esc(nr(o.a.k))}" value="${esc(o.a.k)}" checked><span><b>${esc(lab(o.a))}</b> ${esc(o.co)}, ${esc(o.op)}</span></label>`).join('')||'<p class="no">Na ten dzień nikt nie czeka na badanie.</p>'}}
+$('dlg').addEventListener('change',pokaz);
+$('dlg').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('.btn.p');b.disabled=true;const ok=await akcja?.();b.disabled=false;if(ok)zamknij()});
+
+document.addEventListener('input',e=>{if(e.target.id==='szukaj'){q=e.target.value;$('lista').innerHTML=lista()}});
+document.addEventListener('change',e=>{if(e.target.id==='fst'){stan=e.target.value;$('lista').innerHTML=lista()}});
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;sel='';try{localStorage.setItem('mo-tab',tab)}catch(_){}render();scrollTo(0,0);return}
+ const b=e.target.closest('[data-a]');if(!b)return;const{a,k,id,d}=b.dataset;
+ if(a==='zamknij')return zamknij();
+ if(a==='cofnij')return cofnij();
+ if(a==='zaloguj')return zaloguj();
+ if(a==='wyloguj'){if(Object.values(pend).some(Boolean)){toast('Najpierw połącz się z internetem, żeby wysłać zmiany.');return}zamknij();return auth.signOut()}
+ if(a==='kopia')return kopia();
+ if(a==='wczytaj')return $('plik').click();
+ if(a==='dzien'){sel=sel===d?'':d;return render()}
+ if(a==='mies'){const[y,m]=mies.split('-').map(Number);mies=ymd(new Date(y,m-1+Number(b.dataset.n),1)).slice(0,7);sel='';return render()}
+ if(a==='gr'){filtr=b.dataset.g;stan='';return render()}
+ if(a==='kopiuj'){const L=zadania.filter(z=>z.kal==='wet'&&z.data===d&&!z.done).sort((x,y)=>(x.pora==='wieczor')-(y.pora==='wieczor'));
+  try{await navigator.clipboard.writeText(`Wizyta ${pl(d)}\n`+L.map((z,i)=>`${i+1}. ${z.zwierze} ${nr(z.kolczyk)}: ${z.co}${z.pora?' ('+PORA[z.pora]+')':''}`).join('\n'));toast('Lista skopiowana. Możesz ją wkleić do SMS-a.')}catch(_){toast('Telefon nie pozwolił skopiować listy.')}return}
+ if(a==='przywroc')return zapisz('Zadanie przywrócone.',()=>popraw('zadania',id,{done:false,doneData:''}));
+ if(a==='usun'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Na pewno usunąć?';return}if(await zapisz('Usunięto.',()=>skasuj('zadania',id)))zamknij();return}
+ if(a==='zrob'){const z=zadania.find(x=>x.id===id);return otworz((z.typ==='usg'||z.typ==='bad')&&A.has(z.kolczyk)?'wynik':'zrob',{id,k:z.kolczyk})}
+ if(OKNA[a])otworz(a,{k,id})});
+
+/* ---------- logowanie, kopia, start ---------- */
+let blog='';
+const logowanie=()=>`<div class="db" style="padding:20px 0"><h2 class="big" style="font-size:28px">Zaloguj się</h2><p>Tym samym kontem Google co w aplikacji polowej. Potem aplikacja działa też bez internetu.</p>${blog?`<p class="err">${esc(blog)}</p>`:''}<button class="btn p" data-a="zaloguj">Zaloguj przez Google</button></div>`;
+const pusto=()=>`<div class="db" style="padding:20px 0"><h2 class="big" style="font-size:28px">Baza jest pusta</h2><p>Wczytaj plik z danymi krów. Wystarczy raz, na jednym urządzeniu.</p><button class="btn p" data-a="wczytaj">Wczytaj dane z pliku</button></div>`;
+async function zaloguj(){try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){blog=e?.code==='auth/network-request-failed'?'Brak internetu. Pierwsze logowanie wymaga połączenia.':e?.code==='auth/popup-closed-by-user'?'':'Logowanie nie powiodło się: '+(e?.code||'błąd');render()}}
+async function kopia(){const o={wersja:1,data:new Date().toISOString()};for(const c in COL)o[COL[c]]=Object.fromEntries(LISTA(c).map(({id,...d})=>[id,d]));
+ const f=new File([JSON.stringify(o)],`obora-kopia-${today()}.json`,{type:'application/json'});
+ try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}
+ const u=document.createElement('a');u.href=URL.createObjectURL(f);u.download=f.name;u.click();setTimeout(()=>URL.revokeObjectURL(u.href),5000)}
+let plikDane=null;
+$('plik').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(_){return toast('To nie jest plik z danymi obory.')}
+ const n=Object.values(COL).map(c=>[c,Object.entries(o[c]||{})]);if(!n[0][1].length)return toast('W pliku nie ma krów.');plikDane=n;otworz('import')});
+OKNA.import=()=>[`Wczytać dane?`,`<p>W pliku: ${plikDane[0][1].length} sztuk, ${plikDane[1][1].length} zadań, ${plikDane[2][1].length} wpisów dziennika. Te same sztuki i wpisy w bazie zostaną nadpisane.</p><form>${zapB('Wczytaj')}</form>`,async()=>{if(!navigator.onLine){blad('Do wczytania potrzebny jest internet.');return false}
+ try{const W=plikDane.flatMap(([c,l])=>l.map(([id,d])=>[c,id,d]));for(let i=0;i<W.length;i+=400){const b=db.batch();for(const[c,id,d]of W.slice(i,i+400))b.set(db.collection(c).doc(id),d);await b.commit()}toast('Dane wczytane.');return true}catch(e){blad(e?.code==='permission-denied'?'Brak dostępu: dopisz nowe kolekcje w regułach Firestore.':'Przerwano: '+(e?.code||'błąd'));return false}}];
+let koniec=[];
+function sluchaj(){koniec.forEach(f=>f());koniec=[];for(const c in COL)koniec.push(db.collection(COL[c]).onSnapshot({includeMetadataChanges:true},s=>{
+  const l=s.docs.map(d=>({...d.data(),id:d.id}));if(c==='sztuki')sztuki=l;else if(c==='zadania')zadania=l;else dziennik=l;
+  pend[c]=s.docs.filter(d=>d.metadata.hasPendingWrites).length;if(l.length||!s.metadata.fromCache)ready[c]=1;bladBazy='';render()},
+  e=>{bladBazy=e.code==='permission-denied'?'Brak dostępu do danych: dopisz nowe kolekcje w regułach Firestore.':'Błąd bazy: '+e.code;stanUI();setTimeout(()=>auth.currentUser&&sluchaj(),30000)}))}
+render();
+firebase.initializeApp(window.FIREBASE_CONFIG);
+fdb=firebase.firestore();auth=firebase.auth();
+if(location.hostname==='localhost'){fdb.useEmulator('localhost',8080);auth.useEmulator('http://localhost:9099',{disableWarnings:true})}
+fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{toast('Ta przeglądarka nie zapisze danych do pracy bez internetu.')});
+auth.onAuthStateChanged(u=>{db=u?fdb:null;blog='';ready={};pend={};sztuki=[];zadania=[];dziennik=[];render();if(u){navigator.storage?.persist?.();sluchaj()}else{koniec.forEach(f=>f());koniec=[]}});
+for(const x of['online','offline'])addEventListener(x,stanUI);
+let ostD=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==ostD){ostD=today();render()}});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
