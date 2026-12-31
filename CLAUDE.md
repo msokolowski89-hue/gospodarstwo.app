@@ -67,10 +67,11 @@ Osobna aplikacja (PWA) pod adresem https://msokolowski89-hue.github.io/gospodars
 To jest **główna baza krów** (decyzja użytkownika z 31.12.2026). Nie korzysta z kolekcji `krowy` i `rozrod` aplikacji polowej.
 
 - `obora_sztuki/{pełny numer kolczyka}`: `g (krowa | jalowka), n (nazwa), stan (rozród), krycie, buhaj, wyc, zas, ur, lak, mleko, lks, uw, ubyla (true = nie pokazuj)`. Daty RRRR-MM-DD, brak = "".
-- `obora_zadania/{id}`: `kal (wet | zab), typ (usg | bad | kontrola | wizyta | hormon | insem | inne), data, pora (rano | wieczor | ""), kolczyk, zwierze, co, uwagi, done, doneData, created`.
+- `obora_zadania/{id}`: `kal (wet | zab), typ (usg | kontrola | wizyta | hormon | insem | inne), data, pora (rano | wieczor | ""), kolczyk, zwierze, co, uwagi, done, doneData, created`.
 - `obora_dziennik/{id}`: `data, kolczyk, zwierze, zd, opis, zr, created`.
 - Terminy: USG 30 dni po kryciu, wycielenie +280, zasuszenie 42 dni przed wycieleniem (inne niż w aplikacji polowej).
 - Schemat hormonu (użytkownik, 31.12.2026): krowa 72 godziny po podaniu (ta sama pora), jałówka 60 godzin (rano → wieczór za 2 dni, wieczór → rano za 3 dni) ma USG u weterynarza, który decyduje: ponowny hormon albo inseminacja. Odhaczenie hormonu samo zapisuje wizytę (funkcja `po`), okno `pohorm` zapisuje decyzję, a decyzja „inseminować” tworzy zadanie `typ: insem`, które zamyka wpis krycia.
+- Badania po wycieleniu nie robimy (użytkownik, 31.12.2026): aplikacja go nie planuje, a status `Do badania` nie tworzy zadania.
 - Wizyta weterynarza = otwarte zadania `kal: wet` z tym samym dniem i porą. `typ: wizyta` to sam umówiony termin bez sztuk; nie liczy się jako zadanie i nie bywa zaległy.
 - Tryb próbny (Menu): `db` zastępuje atrapa `probaDb` z kopią danych w pamięci i `localStorage` (`mo-proba`), działa też po ponownym otwarciu aplikacji, aż do „Zakończ próbę”. Każdy nowy zapis musi iść przez `db`, nigdy bezpośrednio przez `fdb`.
 - `obora/index.html` edytuje się bezpośrednio. Po każdej zmianie plików podnieś `WERSJA` w `obora/sw.js`, inaczej telefon zostanie na starej wersji.
