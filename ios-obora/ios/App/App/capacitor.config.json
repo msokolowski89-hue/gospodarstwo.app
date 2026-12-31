@@ -1,0 +1,34 @@
+{
+	"appId": "io.github.msokolowski89hue.obora",
+	"appName": "Obora",
+	"webDir": "www",
+	"ios": {
+		"contentInset": "never",
+		"backgroundColor": "#ffd21f"
+	},
+	"plugins": {
+		"FirebaseAuthentication": {
+			"skipNativeAuth": true,
+			"providers": [
+				"google.com"
+			]
+		}
+	},
+	"experimental": {
+		"ios": {
+			"spm": {
+				"swiftToolsVersion": "6.1",
+				"packageTraits": {
+					"@capacitor-firebase/authentication": [
+						"Google"
+					]
+				}
+			}
+		}
+	},
+	"packageClassList": [
+		"FirebaseAuthenticationPlugin",
+		"FilesystemPlugin",
+		"SharePlugin"
+	]
+}
