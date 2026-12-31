@@ -157,7 +157,12 @@ const dzien=s=>parse(s).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric'
 let proba=null; /* tryb próbny: {dni, sztuki, zadania, dziennik} albo null */
 const today=()=>{const d=new Date();if(proba)d.setDate(d.getDate()+proba.dni);return ymd(d)};
 const PORA={rano:'rano',wieczor:'wieczorem'};
-const CIAZA=280,ZAS=42,USG=30,HUSG=3; /* HUSG: weterynarz robi USG 72 h po hormonie, o tej samej porze */ /* te same zasady co w arkuszu Baza krów; USG od 30. dnia */
+const CIAZA=280,ZAS=42,USG=30;
+/* USG po hormonie: krowa po 72 h (ta sama pora), jałówka po 60 h (rano → wieczór za 2 dni, wieczór → rano za 3 dni) */
+const GODZ=a=>a?.g==='jalowka'?60:72;
+const po=(a,d,p)=>GODZ(a)===72?[add(d,3),p]:p==='wieczor'?[add(d,3),'rano']:[add(d,2),'wieczor'];
+const poT=(a,d,p)=>(([x,y])=>`${dzien(x)} ${PORA[y]||''}`.trim())(po(a,d,p));
+ /* te same zasady co w arkuszu Baza krów; USG od 30. dnia */
 const STANY=['Spoczynek','Do badania','Do krycia','Pokryta','Do kontr. ciel.','Cielna','Kryta nieskut.','Nie kryć'];
 const BUHAJE=['ESQUIRE','MONTEVERDI','RATAPLAN','ZUNA','FAITHFUL','RANKING','RAITON','BENNIE','VIVIFY','YESTA','PATTERN','MOUNTFUJI'];
 let db=null,fdb=null,auth=null,sztuki=[],dziennik=[],zadania=[],ready={},pend={},bladBazy='';
@@ -181,7 +186,7 @@ function auto(kal){const o=[],T=today(),open=(k,t)=>zadania.some(z=>!z.done&&z.k
   if(kal==='wet'){
    if(['Pokryta','Do kontr. ciel.'].includes(a.stan)&&isD(a.krycie)&&!open(a.k,'usg'))o.push({a,typ:'usg',data:add(a.krycie,USG),co:'USG na cielność',op:`kryta ${pl(a.krycie)}${a.buhaj?', '+a.buhaj:''}`});
    if(a.stan==='Do badania'&&!open(a.k))o.push({a,typ:'bad',data:T,co:'Badanie po wycieleniu',op:a.wyc?`wycielona ${pl(a.wyc)}`:''});
-   for(const z of zadania)if(z.typ==='hormon'&&!z.done&&z.kolczyk===a.k&&isD(z.data)){const h=z.data<T?T:z.data;o.push({a,typ:'poh',data:add(h,HUSG),pora:z.pora,co:'USG po hormonie',op:`72 godziny po hormonie, który trzeba podać ${pl(h)} ${PORA[z.pora]||''}`})}
+   for(const z of zadania)if(z.typ==='hormon'&&!z.done&&z.kolczyk===a.k&&isD(z.data)){const h=z.data<T?T:z.data;const[wd,wp]=po(a,h,z.pora);o.push({a,typ:'poh',data:wd,pora:wp,co:'USG po hormonie',op:`${GODZ(a)} godz. po hormonie, który trzeba podać ${pl(h)} ${PORA[z.pora]||''}`})}
   }else{
    if(a.pzas)o.push({a,typ:'zas',data:a.pzas,co:'Zasuszenie',op:`wycielenie ${pl(a.termin)}`});
    if(a.termin)o.push({a,typ:'wyc',data:a.termin,co:'Wycielenie',op:`${a.g==='jalowka'?'jałówka, ':''}buhaj ${a.buhaj||'?'}`});
@@ -225,7 +230,7 @@ function stanUI(){const n=Object.values(pend).reduce((a,b)=>a+b,0);
  $('st').textContent=proba?'To kopia danych. Dzień próbny: '+dzien(today())+'.':bladBazy||(!db?'':!ready.sztuki?'Wczytuję dane…':!navigator.onLine?`Bez internetu. ${n?`Do wysłania: ${n}.`:'Możesz pracować normalnie.'}`:n?`Wysyłam zmiany: ${n}`:'Wszystko zapisane w bazie.')}
 const tg=a=>a?.k?`<span class="tag">${esc(nr(a.k))}</span>`:'';
 function poz(z){const a=A.get(z.kolczyk)||{n:z.zwierze||'Ogólne',k:z.kolczyk};
- return `<div class="it ${z.kal}${z.done?' done':''}"><button class="n" data-a="${A.has(z.kolczyk)?'krowa':'edzad'}" data-k="${esc(z.kolczyk)}" data-id="${esc(z.id)}"><b>${esc(a.n)}</b>${tg(a)}</button><p>${z.pora?`<span class="pr">${PORA[z.pora]||''}</span> · `:''}${esc(z.co)}${!z.done&&jestH(z)&&z.typ!=='insem'&&['Pokryta','Do kontr. ciel.','Cielna'].includes(a.stan)&&!/ciel/i.test(z.uwagi||'')?`<small class="err">${a.stan==='Cielna'?'W bazie jest jako cielna!':'Kryta '+pl(a.krycie)+', bez wyniku USG.'} Najpierw sprawdź cielność.</small>`:''}${z.uwagi?`<small>${esc(z.uwagi)}</small>`:''}${z.typ==='hormon'&&!z.done?`<small>USG: ${dzien(add(z.data<today()?today():z.data,HUSG))} ${PORA[z.pora]||''}</small>`:''}${!z.done&&z.data<today()?`<small>zaległe od ${pl(z.data)}</small>`:''}</p><div class="a">${z.done?`<button class="btn s" data-a="przywroc" data-id="${esc(z.id)}">Przywróć</button>`:`<button class="btn p" data-a="zrob" data-id="${esc(z.id)}">${z.typ==='usg'||z.typ==='bad'||poH(z)?'Wynik':'Zrobione'}</button><button class="btn s" data-a="edzad" data-id="${esc(z.id)}">Zmień</button>`}</div></div>`}
+ return `<div class="it ${z.kal}${z.done?' done':''}"><button class="n" data-a="${A.has(z.kolczyk)?'krowa':'edzad'}" data-k="${esc(z.kolczyk)}" data-id="${esc(z.id)}"><b>${esc(a.n)}</b>${tg(a)}</button><p>${z.pora?`<span class="pr">${PORA[z.pora]||''}</span> · `:''}${esc(z.co)}${!z.done&&jestH(z)&&z.typ!=='insem'&&['Pokryta','Do kontr. ciel.','Cielna'].includes(a.stan)&&!/ciel/i.test(z.uwagi||'')?`<small class="err">${a.stan==='Cielna'?'W bazie jest jako cielna!':'Kryta '+pl(a.krycie)+', bez wyniku USG.'} Najpierw sprawdź cielność.</small>`:''}${z.uwagi?`<small>${esc(z.uwagi)}</small>`:''}${z.typ==='hormon'&&!z.done?`<small>USG: ${poT(A.get(z.kolczyk),z.data<today()?today():z.data,z.pora)}</small>`:''}${!z.done&&z.data<today()?`<small>zaległe od ${pl(z.data)}</small>`:''}</p><div class="a">${z.done?`<button class="btn s" data-a="przywroc" data-id="${esc(z.id)}">Przywróć</button>`:`<button class="btn p" data-a="zrob" data-id="${esc(z.id)}">${z.typ==='usg'||z.typ==='bad'||poH(z)?'Wynik':'Zrobione'}</button><button class="btn s" data-a="edzad" data-id="${esc(z.id)}">Zmień</button>`}</div></div>`}
 function apoz(o,kal){const B={usg:[['wynik','Wynik']],bad:[['wynik','Wynik']],zas:[['zasusz','Zasuszona']],wyc:[['wyciel','Wycieliła się']],nie:[['plan','Zaplanuj']],poh:[]}[o.typ];
  return `<div class="it ${kal}"><button class="n" data-a="krowa" data-k="${esc(o.a.k)}"><b>${esc(o.a.n)}</b>${tg(o.a)}</button><p>${o.pora?`<span class="pr">${PORA[o.pora]}</span> · `:''}${esc(o.co)}<small>${esc(o.op)}</small></p><div class="a">${B.map(([a,t])=>`<button class="btn s" data-a="${a}" data-k="${esc(o.a.k)}">${t}</button>`).join('')}</div></div>`}
 /* hormony i wkładki: osobna lista na górze zakładki Zabiegi */
@@ -238,7 +243,7 @@ function hormony(T,bezPlanu){const l=zadania.filter(z=>jestH(z)&&!z.done&&isD(z.
 function kalendarz(kal){
  const T=today(),au=auto(kal),mine=zadania.filter(z=>z.kal===kal&&isD(z.data)),[y,m]=mies.split('-').map(Number),pierw=new Date(y,m-1,1),st=(pierw.getDay()+6)%7,ile=new Date(y,m,0).getDate();
  const czeka=au.filter(o=>kal==='wet'?o.data<=T:o.typ==='nie'),plan=au.filter(o=>!czeka.includes(o));
- /* wizyty weterynarza: umówione (zadania) i przewidywane (72 h po niepodanym hormonie) */
+ /* wizyty weterynarza: umówione (zadania) i przewidywane (po niepodanym hormonie) */
  const wizU=zadania.filter(z=>z.kal==='wet'&&!z.done&&isD(z.data)),wizP=(kal==='wet'?au:auto('wet')).filter(o=>o.typ==='poh'),pory=l=>['rano','wieczor',''].filter(p=>l.some(z=>(z.pora||'')===p)),NP={rano:'rano',wieczor:'wieczór','':'wizyta'};
  let g='';for(let i=0;i<st;i++)g+='<span></span>';
  for(let i=1;i<=ile;i++){const d=mies+'-'+pad(i),wu=pory(wizU.filter(z=>z.data===d)),wp=pory(wizP.filter(z=>z.data===d)).filter(p=>!wu.includes(p)),n=mine.filter(z=>z.data===d&&!z.done).length,o=plan.filter(z=>z.data===d).length;
@@ -254,7 +259,7 @@ function kalendarz(kal){
   const dni=[...new Set([...wid.filter(z=>!z.done&&z.data>=T).map(z=>z.data),...plan.filter(o=>o.data>=T&&o.data<=add(T,30)).map(o=>o.data)])].sort();
   h+=dni.map(d=>blok(d,ktory(d,T)+dzien(d),'',wid.filter(z=>!z.done&&z.data===d),plan.filter(o=>o.data===d),wid.some(z=>!z.done&&z.data===d)?kop(d):'')).join('')||`<p class="no">${kal==='wet'?'Brak zadań':'Brak innych zabiegów'} na najbliższe 30 dni.</p>`}
  return `<div class="row">${kal==='wet'?'<button class="btn p" data-a="wizyta">Umów wizytę</button>':''}<button class="btn ${kal==='wet'?'':'p'}" data-a="nowe">Dodaj zadanie</button></div>${kal==='zab'&&!sel?hormony(T,czeka):''}
- <div class="cal ${kal}"><div class="hd"><button class="btn s" data-a="mies" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><h2>${pierw.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})}</h2><button class="btn s" data-a="mies" data-n="1" aria-label="Następny miesiąc">›</button></div><div class="gr">${['pn','wt','śr','cz','pt','so','nd'].map(x=>`<small>${x}</small>`).join('')}${g}</div><p class="hint" style="margin-top:6px">${kal==='wet'?'Niebieski dzień: umówiona wizyta, rano albo wieczorem. Napis w ramce: wizyta 72 godziny po hormonie, który jeszcze nie był podany. Liczba w pełnym kółku: ile zadań. Puste kółko: ile sztuk można zbadać od tego dnia.':'Pełne kółko: zadania. Puste kółko: przewidywane zasuszenia i wycielenia. Niebieski napis: wizyta weterynarza, w ramce przewidywana.'}</p></div>${h}`}
+ <div class="cal ${kal}"><div class="hd"><button class="btn s" data-a="mies" data-n="-1" aria-label="Poprzedni miesiąc">‹</button><h2>${pierw.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})}</h2><button class="btn s" data-a="mies" data-n="1" aria-label="Następny miesiąc">›</button></div><div class="gr">${['pn','wt','śr','cz','pt','so','nd'].map(x=>`<small>${x}</small>`).join('')}${g}</div><p class="hint" style="margin-top:6px">${kal==='wet'?'Niebieski dzień: umówiona wizyta, rano albo wieczorem. Napis w ramce: wizyta po hormonie, który jeszcze nie był podany. Liczba w pełnym kółku: ile zadań. Puste kółko: ile sztuk można zbadać od tego dnia.':'Pełne kółko: zadania. Puste kółko: przewidywane zasuszenia i wycielenia. Niebieski napis: wizyta weterynarza, w ramce przewidywana.'}</p></div>${h}`}
 const opis=a=>[a.stan||'bez statusu',a.zas?`zasuszona ${pl(a.zas)}`:'',a.termin?`wycielenie ${pl(a.termin)}`:a.krycie?`kryta ${pl(a.krycie)} ${a.buhaj}`:a.wyc?`wycielona ${pl(a.wyc)}`:''].filter(Boolean).join(' · ');
 function lista(){const s=q.trim().toUpperCase();
  return[...A.values()].filter(a=>a.g===filtr&&(!stan||a.stan===stan)||s).filter(a=>!s||a.n.toUpperCase().includes(s)||/^\d+$/.test(s)&&a.k.includes(s)).sort((a,b)=>a.n.localeCompare(b.n,'pl')).map(a=>`<button class="cow" data-a="krowa" data-k="${esc(a.k)}"><b>${esc(a.n)}</b>${tg(a)}<span>${esc(opis(a))}</span></button>`).join('')||'<p class="no">Nie ma takiej sztuki.</p>'}
@@ -303,11 +308,11 @@ const OKNA={
     if(c==='powt')await zad(a,'wet','kontrola',kd,p,'USG po hormonie',`powtórka po USG ${pl(d)}`);else await nast(a,c,kd,p,d)})}]},
  plan({k}){const a=A.get(k);return[`Zaplanuj: ${a.n}`,`<form>${dalej().replace(' hidden','')}${zapB()}</form>`,async()=>{const c=r('co');if(!c){blad('Wybierz zabieg.');return false}if(!isD(v('dkd'))){blad('Podaj dzień.');return false}return zapisz(`${a.n}: zaplanowano.`,()=>nast(a,c,v('dkd'),r('dkp'),today()))}]},
  zrob({id}){const z=zadania.find(x=>x.id===id),a=A.get(z.kolczyk),h=z.typ==='hormon';
-  return[`${z.co}: ${a?.n||'zrobione'}`,`<form>${inp('f-d','Wykonano dnia','date',today(),'required')}${h?pora('hp',z.pora||terazP())+'<p class="hint" id="hh"></p>':''}<label>Uwagi<textarea id="f-u"></textarea></label>${zapB('Zapisz jako zrobione')}</form>`,async()=>{const d=v('f-d'),u=v('f-u');
-   return zapisz(h&&a?`${a.n}: hormon podany. Wizyta weterynarza na USG: ${dzien(add(d,HUSG))} ${PORA[r('hp')]||''}`.trim()+'.':`${a?.n||z.co}: zrobione.`,async()=>{await popraw('zadania',id,{done:true,doneData:d});
+  return[`${z.co}: ${a?.n||'zrobione'}`,`<form>${inp('f-d','Wykonano dnia','date',today(),'required')}${h?rad('hp','Pora',[['rano','Rano'],['wieczor','Wieczorem']],z.pora||terazP())+'<p class="hint" id="hh"></p>':''}<label>Uwagi<textarea id="f-u"></textarea></label>${zapB('Zapisz jako zrobione')}</form>`,async()=>{const d=v('f-d'),u=v('f-u');
+   return zapisz(h&&a?`${a.n}: hormon podany. Wizyta weterynarza na USG: ${poT(a,d,r('hp'))}.`:`${a?.n||z.co}: zrobione.`,async()=>{await popraw('zadania',id,{done:true,doneData:d});
     if(a){const p=h?r('hp'):z.pora,set=h&&/^Hormon do podania [\d.]+( \S+)?\.?$/.test(a.uw)?{uw:`Hormon podany ${pl(d)}${p?' '+PORA[p]:''}.`}:{};
      await zm(a,set,{data:d,zd:h?'Hormon':'Inne',opis:(h?'Podany'+(p?' '+PORA[p]:''):z.co+', zrobione')+(u?'. '+u:'')});
-     if(h){await zad(a,'wet','kontrola',add(d,HUSG),p,'USG po hormonie',`hormon ${pl(d)} ${PORA[p]||''}`)}}})}]},
+     if(h){const[wd,wp]=po(a,d,p);await zad(a,'wet','kontrola',wd,wp,'USG po hormonie',`hormon ${pl(d)} ${PORA[p]||''}`)}}})}]},
  zasusz({k}){const a=A.get(k);return[`Zasuszenie: ${a.n}`,`<form>${inp('f-d','Zasuszona dnia','date',today(),'required')}<label>Uwagi<textarea id="f-u"></textarea></label>${zapB()}</form>`,()=>zapisz(`${a.n}: zasuszona.`,()=>zm(a,{zas:v('f-d')},{data:v('f-d'),zd:'Zasuszenie',opis:v('f-u')}))]},
  wyciel({k}){const a=A.get(k);return[`Wycielenie: ${a.n}`,`<form>${inp('f-d','Data','date',today(),'required')}${rad('pl','Cielę',[['Cieliczka','Cieliczka'],['Byczek','Byczek'],['Bliźnięta','Bliźnięta'],['Martwe','Martwe']],'')}${inp('f-m','Waga cielęcia, kg','number','','min="1" max="99" inputmode="numeric"')}<label>Uwagi (kolczyk, imię, przebieg)<textarea id="f-u"></textarea></label>${zapB()}</form>`,async()=>{const p=r('pl');if(!p){blad('Zaznacz cielę.');return false}
    return zapisz(`${a.n}: wycielenie zapisane.`,()=>zm(a,{g:'krowa',stan:'Spoczynek',wyc:v('f-d'),zas:'',krycie:'',buhaj:'',lak:(Number(a.lak)||0)+1},{data:v('f-d'),zd:'Wycielenie',opis:[p,v('f-m')&&v('f-m')+' kg',v('f-u')].filter(Boolean).join(', ')}))}]},
@@ -328,7 +333,7 @@ const OKNA={
 async function nast(a,c,d,p,od){
  if(c==='insem')await zad(a,'zab','insem',d,p,'Inseminować',`po USG ${pl(od)}`);
  if(c==='hormon')await zad(a,'zab','hormon',d,p,'Podać hormon');
- if(c==='wkladka'){await zad(a,'zab','inne',od,'','Założyć wkładkę');await zad(a,'zab','inne',d,p,'Podać hormon przy wkładce',`wkładka od ${pl(od)}`);await zad(a,'zab','inne',add(d,1),p,'Wyjąć wkładkę',`wkładka od ${pl(od)}`);await zad(a,'wet','kontrola',add(d,3),p,'USG po hormonie',`wkładka od ${pl(od)}`)}
+ if(c==='wkladka'){await zad(a,'zab','inne',od,'','Założyć wkładkę');await zad(a,'zab','inne',d,p,'Podać hormon przy wkładce',`wkładka od ${pl(od)}`);await zad(a,'zab','inne',add(d,1),p,'Wyjąć wkładkę',`wkładka od ${pl(od)}`);const[wd,wp]=po(a,d,p);await zad(a,'wet','kontrola',wd,wp,'USG po hormonie',`wkładka od ${pl(od)}`)}
  if(c==='cysta')await zad(a,'wet','kontrola',d,p,'USG kontrolne, cysta',`cysta ${pl(od)}`);
  if(c==='powt')await zad(a,'wet','usg',d,p,'USG, powtórka')}
 let akcja=null;
@@ -338,13 +343,13 @@ $('dlg').addEventListener('close',()=>{dlg=null});
 const RODZ={wet:[['usg','USG na cielność'],['kontrola','USG po hormonie'],['kontrola2','USG kontrolne, cysta'],['inne','Inne']],zab:[['hormon','Podać hormon'],['insem','Inseminować'],['wk','Założyć wkładkę'],['wk2','Wyjąć wkładkę'],['inne','Inne']]};
 /* pola zależne od wyboru */
 function pokaz(e){
- const id=e?.target?.id||'',nm=e?.target?.name||'';
+ const id=e?.target?.id||'',nm=e?.target?.name||'',a=A.get(dlg?.args?.k);
  if($('f-t')){const k=r('kal');if($('f-t').dataset.k!==k){$('f-t').dataset.k=k;$('f-t').innerHTML=RODZ[k].map(([a,t])=>`<option value="${a}">${t}</option>`).join('');$('f-c').value=RODZ[k][0][1]}
   else if(id==='f-t')$('f-c').value=v('f-t')==='inne'?'':RODZ[k].find(x=>x[0]===v('f-t'))[1]}
  if($('dalej')&&dlg?.k==='wynik'){$('dalej').hidden=r('w')!=='nie';$('powt').hidden=r('w')!=='powt'}
  if($('dk')){const c=r('co');$('dk').hidden=!c;if(nm==='co')$('dkd').value=add(today(),{wkladka:10,cysta:10,powt:7}[c]||0);
-  const d=v('dkd');$('dkh').textContent=c==='wkladka'&&isD(d)?`Hormon ${pl(d)}, wyjęcie wkładki ${pl(add(d,1))}, USG ${pl(add(d,3))}.`:c==='cysta'?'Dzień badania kontrolnego.':c==='hormon'?(isD(d)?`Dzień podania hormonu. USG: ${dzien(add(d,HUSG))} ${PORA[r('dkp')]||''}.`:''):c==='insem'?'Dzień inseminacji.':''}
- if($('hh')){const d=v('f-d');$('hh').textContent=isD(d)?`Weterynarz na USG za 72 godziny: ${dzien(add(d,HUSG))} ${PORA[r('hp')]||''}. Wizyta zapisze się sama.`:''}
+  const d=v('dkd');$('dkh').textContent=c==='wkladka'&&isD(d)?`Hormon ${pl(d)}, wyjęcie wkładki ${pl(add(d,1))}, USG ${poT(a,d,r('dkp'))}.`:c==='cysta'?'Dzień badania kontrolnego.':c==='hormon'?(isD(d)?`Dzień podania hormonu. USG za ${GODZ(a)} godz.: ${poT(a,d,r('dkp'))}.`:''):c==='insem'?'Dzień inseminacji.':''}
+ if($('hh')){const d=v('f-d');$('hh').textContent=isD(d)?`Weterynarz na USG za ${GODZ(a)} godz.: ${poT(a,d,r('hp'))}. Wizyta zapisze się sama.`:''}
  if($('wl')&&(!e||id==='f-d')){const d=v('f-d');$('wl').innerHTML=auto('wet').filter(o=>o.typ!=='poh'&&isD(d)&&o.data<=d).map(o=>`<label class="c"><input type="checkbox" id="w-${esc(nr(o.a.k))}" value="${esc(o.a.k)}" checked><span><b>${esc(lab(o.a))}</b> ${esc(o.co)}, ${esc(o.op)}</span></label>`).join('')||'<p class="no">Na ten dzień nikt nie czeka na badanie.</p>'}}
 $('dlg').addEventListener('change',pokaz);
 $('dlg').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('.btn.p');b.disabled=true;const ok=await akcja?.();b.disabled=false;if(ok)zamknij()});
